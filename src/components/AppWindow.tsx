@@ -2,6 +2,8 @@ import { ArrowLeft } from "lucide-react";
 import { motion } from "motion/react";
 import type { ReactNode } from "react";
 
+import { texts } from "../config/texts";
+
 interface AppWindowProps {
   title: string;
   children: ReactNode;
@@ -43,7 +45,7 @@ export default function AppWindow({
         <button
           className="app-back-button glass"
           onClick={onBack}
-          aria-label="Go back"
+          aria-label={texts.appWindow.backAriaLabel}
         >
           <ArrowLeft size={18} />
         </button>

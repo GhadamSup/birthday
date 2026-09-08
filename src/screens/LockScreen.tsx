@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Heart, LockKeyhole } from "lucide-react";
 import {
   motion,
@@ -5,13 +6,41 @@ import {
   useTransform,
 } from "motion/react";
 
+import { texts } from "../config/texts";
+
 interface LockScreenProps {
   onUnlock: () => void;
+}
+
+function formatDate(date: Date) {
+  return date.toLocaleDateString("fa-IR", {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+  });
+}
+
+function formatTime(date: Date) {
+  return date.toLocaleTimeString("fa-IR", {
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: false,
+  });
 }
 
 export default function LockScreen({
   onUnlock,
 }: LockScreenProps) {
+  const [now, setNow] = useState(() => new Date());
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setNow(new Date());
+    }, 10000);
+
+    return () => clearInterval(interval);
+  }, []);
+
   const dragY = useMotionValue(0);
 
   const fade = useTransform(
@@ -52,14 +81,14 @@ export default function LockScreen({
         style={{ opacity: fade }}
       >
         <div className="lock-date">
-          Monday, August 24
+          {formatDate(now)}
         </div>
 
         <motion.div
           className="lock-clock"
           style={{ scale }}
         >
-          9:41
+          {formatTime(now)}
         </motion.div>
 
         <div className="notification glass">
@@ -72,16 +101,16 @@ export default function LockScreen({
 
           <div className="notification-content">
             <div className="notification-header">
-              <span>Something special</span>
-              <span>now</span>
+              <span>{texts.lockScreen.notificationFrom}</span>
+              <span>{texts.lockScreen.notificationTime}</span>
             </div>
 
             <strong>
-              A tiny surprise is waiting.
+              {texts.lockScreen.notificationTitle}
             </strong>
 
             <p>
-              Swipe up to open it.
+              {texts.lockScreen.notificationBody}
             </p>
           </div>
         </div>
@@ -91,7 +120,7 @@ export default function LockScreen({
         className="unlock-area"
         tabIndex={0}
         role="button"
-        aria-label="Swipe up or press Enter to unlock"
+        aria-label={texts.lockScreen.unlockAriaLabel}
         drag="y"
         dragConstraints={{
           top: -170,
@@ -122,7 +151,7 @@ export default function LockScreen({
         </div>
 
         <span>
-          swipe up to open
+          {texts.lockScreen.unlockHint}
         </span>
 
         <LockKeyhole size={14} />

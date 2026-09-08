@@ -2,6 +2,7 @@ import { motion } from "motion/react";
 import { Heart, Sparkles } from "lucide-react";
 
 import AppWindow from "../components/AppWindow";
+import { texts } from "../config/texts";
 
 interface LetterAppProps {
   onBack: () => void;
@@ -12,9 +13,11 @@ export default function LetterApp({
   onBack,
   onContinue,
 }: LetterAppProps) {
+  const t = texts.letter;
+
   return (
     <AppWindow
-      title="Letter"
+      title={t.title}
       onBack={onBack}
     >
       <div className="letter-app">
@@ -39,18 +42,15 @@ export default function LetterApp({
             />
           </div>
 
-          <span>A LITTLE SOMETHING</span>
+          <span>{t.kicker}</span>
 
           <h1>
-            A letter
+            {t.headingLine1}
             <br />
-            for you.
+            {t.headingLine2}
           </h1>
 
-          <p>
-            No fancy animations for this
-            part. Just some words.
-          </p>
+          <p>{t.headingDescription}</p>
         </motion.div>
 
         <motion.article
@@ -73,94 +73,21 @@ export default function LetterApp({
           </div>
 
           <p className="letter-greeting">
-            Hey you,
+            {t.greeting}
           </p>
 
-          <p>
-            So... you probably weren't
-            expecting an entire fake
-            iPhone to appear on the
-            internet for your birthday.
-          </p>
-
-          <p>
-            I could have just sent you a
-            normal birthday message, but
-            that felt a little too easy.
-          </p>
-
-          <p>
-            We've never had the usual
-            kind of friendship. No
-            pictures together, no
-            spontaneous trips, no sitting
-            somewhere for hours talking
-            about absolutely nothing.
-          </p>
-
-          <p>
-            And yet, somehow, you've still
-            become someone who's part of
-            my everyday life.
-          </p>
-
-          <p>
-            It's kind of funny how the
-            internet works sometimes.
-            Someone can be miles away,
-            behind a screen, and still
-            manage to make an ordinary day
-            a little better.
-          </p>
-
-          <p>
-            I don't know exactly where life
-            is going to take either of us,
-            but I'm genuinely glad that at
-            some point our paths crossed.
-          </p>
-
-          <p>
-            So today, I just wanted to say
-            thank you.
-          </p>
-
-          <p>
-            Thank you for the conversations,
-            the random moments, the jokes,
-            the chaos, and all the little
-            things that probably seemed
-            insignificant at the time.
-          </p>
-
-          <p>
-            I hope this next year of your
-            life gives you a ridiculous
-            number of reasons to smile.
-          </p>
-
-          <p>
-            I hope you get to do the things
-            you've been wanting to do.
-          </p>
-
-          <p>
-            And I hope today reminds you
-            that there are people out there
-            who are genuinely happy that
-            you exist.
-          </p>
+          {t.paragraphs.map((paragraph, index) => (
+            <p key={index}>{paragraph}</p>
+          ))}
 
           <p className="letter-final">
-            Happy birthday.
+            {t.finalLine1}
             <br />
-            Seriously. ❤️
+            {t.finalLine2}
           </p>
 
           <div className="letter-signature">
-            <span>
-              — Mohammadreza
-            </span>
+            <span>{t.signature}</span>
 
             <Heart
               size={14}
@@ -185,16 +112,14 @@ export default function LetterApp({
             duration: 0.8,
           }}
         >
-          <p>
-            ...but we're not quite done yet.
-          </p>
+          <p>{t.endingText}</p>
 
           <button
             className="letter-continue glass"
             onClick={onContinue}
           >
-            There's one last thing
-            <span>→</span>
+            {t.continue}
+            <span>←</span>
           </button>
         </motion.div>
       </div>

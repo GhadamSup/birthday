@@ -4,6 +4,8 @@ import { AnimatePresence, motion } from "motion/react";
 
 import AppWindow from "../components/AppWindow";
 
+import { texts } from "../config/texts";
+
 interface GalleryAppProps {
   onBack: () => void;
   onContinue: () => void;
@@ -15,38 +17,13 @@ interface GalleryItem {
   caption: string;
 }
 
-const galleryItems: GalleryItem[] = [
-  {
-    id: 1,
-    image: `${import.meta.env.BASE_URL}gallery/cake.jpg`,
-    caption: "This one's yours. 🎂",
-  },
-  {
-    id: 2,
-    image: `${import.meta.env.BASE_URL}gallery/balloons.jpg`,
-    caption: "A little celebration. 🎈",
-  },
-  {
-    id: 3,
-    image: `${import.meta.env.BASE_URL}gallery/gift.jpg`,
-    caption: "Something for you. 🎁",
-  },
-  {
-    id: 4,
-    image: `${import.meta.env.BASE_URL}gallery/sparkles.jpg`,
-    caption: "Because one can never have too many sparkles. ✨",
-  },
-  {
-    id: 5,
-    image: `${import.meta.env.BASE_URL}gallery/flowers.jpg`,
-    caption: "Just because they're pretty. 🌸",
-  },
-  {
-    id: 6,
-    image: `${import.meta.env.BASE_URL}gallery/cute.jpg`,
-    caption: "Okay, this one is just cute.",
-  },
-];
+const galleryItems: GalleryItem[] = texts.gallery.items.map(
+  (item, i) => ({
+    id: i + 1,
+    image: `${import.meta.env.BASE_URL}gallery/${["cake", "balloons", "gift", "sparkles", "flowers", "cute"][i]}.jpg`,
+    caption: item.caption,
+  }),
+);
 
 export default function GalleryApp({
   onBack,
@@ -77,19 +54,17 @@ export default function GalleryApp({
       <div className="gallery-app">
         <div className="gallery-intro">
           <span className="gallery-kicker">
-            MADE FOR YOU
+            {texts.gallery.kicker}
           </span>
 
           <h1>
-            Birthday
+            {texts.gallery.titleLine1}
             <br />
-            Gallery
+            {texts.gallery.titleLine2}
           </h1>
 
           <p>
-            A tiny collection of things
-            that felt like they belonged
-            here.
+            {texts.gallery.description}
           </p>
         </div>
 
@@ -141,7 +116,7 @@ export default function GalleryApp({
           transition={{ duration: 0.5 }}
           onClick={onContinue}
         >
-          Keep going
+          {texts.gallery.continue}
           <ChevronRight size={16} />
         </motion.button>
 
@@ -197,7 +172,7 @@ export default function GalleryApp({
                   onClick={() =>
                     setSelectedItem(null)
                   }
-                  aria-label="Close"
+                  aria-label={texts.gallery.closeAriaLabel}
                 >
                   <X size={18} />
                 </button>

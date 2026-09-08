@@ -11,6 +11,8 @@ import { motion } from "motion/react";
 
 import AppWindow from "../components/AppWindow";
 
+import { texts } from "../config/texts";
+
 interface MusicAppProps {
     onBack: () => void;
     onContinue: () => void;
@@ -173,11 +175,11 @@ export default function MusicApp({
                 <div className="music-info">
                     <div>
                         <h1>
-                            A song for you
+                            {texts.music.songTitle}
                         </h1>
 
                         <p>
-                            Birthday soundtrack
+                            {texts.music.songSubtitle}
                         </p>
                     </div>
 
@@ -189,7 +191,7 @@ export default function MusicApp({
                         onClick={() =>
                             setLiked((value) => !value)
                         }
-                        aria-label="Like song"
+                        aria-label={texts.music.likeAriaLabel}
                     >
                         <Heart
                             size={21}
@@ -210,7 +212,7 @@ export default function MusicApp({
                             max={duration || 0}
                             value={progress}
                             onChange={seek}
-                            aria-label="Song progress"
+                            aria-label={texts.music.progressAriaLabel}
                         />
                     ) : (
                         <div className="music-progress-loading" />
@@ -229,7 +231,7 @@ export default function MusicApp({
 
                 <div className="music-controls">
                     <button
-                        aria-label="Previous"
+                        aria-label={texts.music.prevAriaLabel}
                         disabled
                     >
                         <SkipBack size={21} />
@@ -240,8 +242,8 @@ export default function MusicApp({
                         onClick={togglePlay}
                         aria-label={
                             isPlaying
-                                ? "Pause"
-                                : "Play"
+                                ? texts.music.pauseAriaLabel
+                                : texts.music.playAriaLabel
                         }
                     >
                         {isPlaying ? (
@@ -258,7 +260,7 @@ export default function MusicApp({
                     </button>
 
                     <button
-                        aria-label="Next"
+                        aria-label={texts.music.nextAriaLabel}
                         disabled
                     >
                         <SkipForward size={21} />
@@ -280,7 +282,7 @@ export default function MusicApp({
                     }}
                     onClick={onContinue}
                 >
-                    Continue the story
+                    {texts.music.continue}
                     <ChevronLeft
                         size={16}
                         style={{

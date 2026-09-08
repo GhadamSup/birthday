@@ -4,6 +4,8 @@ import { motion, AnimatePresence } from "motion/react";
 
 import AppWindow from "../components/AppWindow";
 
+import { texts } from "../config/texts";
+
 interface MessagesAppProps {
     onBack: () => void;
     onContinue: () => void;
@@ -15,28 +17,9 @@ interface Message {
     fromMe?: boolean;
 }
 
-const messages: Message[] = [
-    {
-        id: 1,
-        text: "Hey :)",
-    },
-    {
-        id: 2,
-        text: "You know what?",
-    },
-    {
-        id: 3,
-        text: "I could've just sent you a birthday message...",
-    },
-    {
-        id: 4,
-        text: "But where's the fun in that?",
-    },
-    {
-        id: 5,
-        text: "So I made you something instead.",
-    },
-];
+const messages: Message[] = texts.messages.messages.map(
+    (text, i) => ({ id: i + 1, text }),
+);
 
 export default function MessagesApp({
     onBack,
@@ -74,10 +57,10 @@ export default function MessagesApp({
                         />
                     </div>
 
-                    <strong>Someone special</strong>
+                    <strong>{texts.messages.profileName}</strong>
 
                     <span>
-                        your little conversation
+                        {texts.messages.profileSubtitle}
                     </span>
                 </div>
 
@@ -129,18 +112,18 @@ export default function MessagesApp({
                                 }}
                                 onClick={onContinue}
                             >
-                                There's still more
-                                <span>→</span>
+                                {texts.messages.continue}
+                                <span>←</span>
                             </motion.button>
                         )}
                 </div>
 
                 <div className="fake-message-input glass">
                     <span>
-                        Type a message...
+                        {texts.messages.inputPlaceholder}
                     </span>
 
-                    <button aria-label="Send">
+                    <button aria-label={texts.messages.sendAriaLabel}>
                         <Send size={16} />
                     </button>
                 </div>

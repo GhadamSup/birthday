@@ -2,24 +2,18 @@ import { useState } from "react";
 
 import { ChevronRight } from "lucide-react";
 
+import { texts } from "../../config/texts";
+
 interface PhotoWidgetProps {
   onOpenApp: (appId: string) => void;
 }
 
-const photos = [
-  {
-    src: `${import.meta.env.BASE_URL}gallery/cake.jpg`,
-    caption: "Your day",
-  },
-  {
-    src: `${import.meta.env.BASE_URL}gallery/sparkles.jpg`,
-    caption: "A little magic",
-  },
-  {
-    src: `${import.meta.env.BASE_URL}gallery/flowers.jpg`,
-    caption: "Pretty things",
-  },
-];
+const photos = texts.photoWidget.items.map(
+  (item, i) => ({
+    src: `${import.meta.env.BASE_URL}gallery/${["cake", "sparkles", "flowers"][i]}.jpg`,
+    caption: item.caption,
+  }),
+);
 
 export default function PhotoWidget({
   onOpenApp,
@@ -43,7 +37,7 @@ export default function PhotoWidget({
 
       <div className="widget-photo-overlay">
         <span className="widget-photo-label">
-          Photos
+          {texts.photoWidget.label}
         </span>
 
         <span className="widget-photo-caption">

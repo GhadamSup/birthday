@@ -5,7 +5,6 @@ import {
   Music,
   NotebookPen,
   Sparkles,
-  Search,
 } from "lucide-react";
 import { motion } from "motion/react";
 
@@ -15,6 +14,8 @@ import AppIcon from "../components/AppIcon";
 import ClockWidget from "../components/widgets/ClockWidget";
 import PhotoWidget from "../components/widgets/PhotoWidget";
 
+import { texts } from "../config/texts";
+
 interface HomeScreenProps {
   onOpenApp: (appId: string) => void;
 }
@@ -22,7 +23,7 @@ interface HomeScreenProps {
 const row1Apps = [
   {
     id: "messages",
-    name: "Messages",
+    name: texts.homeScreen.apps.messages,
     icon: MessageCircle,
     gradient:
       "linear-gradient(145deg, #69e59b, #209b67)",
@@ -30,21 +31,21 @@ const row1Apps = [
   },
   {
     id: "photos",
-    name: "Photos",
+    name: texts.homeScreen.apps.photos,
     icon: Image,
     gradient:
       "linear-gradient(145deg, #ff9a9e, #a66cff)",
   },
   {
     id: "music",
-    name: "Music",
+    name: texts.homeScreen.apps.music,
     icon: Music,
     gradient:
       "linear-gradient(145deg, #ff6f91, #6d4aff)",
   },
   {
     id: "notes",
-    name: "Notes",
+    name: texts.homeScreen.apps.notes,
     icon: NotebookPen,
     gradient:
       "linear-gradient(145deg, #ffe082, #e6a62c)",
@@ -54,14 +55,14 @@ const row1Apps = [
 const row2Apps = [
   {
     id: "memories",
-    name: "Memories",
+    name: texts.homeScreen.apps.memories,
     icon: Sparkles,
     gradient:
       "linear-gradient(145deg, #80d8ff, #536dfe)",
   },
   {
     id: "gift",
-    name: "Gift",
+    name: texts.homeScreen.apps.gift,
     icon: Gift,
     gradient:
       "linear-gradient(145deg, #ff8fab, #e33d74)",
@@ -165,19 +166,6 @@ export default function HomeScreen({
           <PhotoWidget onOpenApp={onOpenApp} />
         </div>
       </div>
-
-      <div className="page-dots">
-        <span className="page-dot active" />
-        <span className="page-dot" />
-      </div>
-
-      <button
-        className="search-pill glass"
-        aria-label="Search"
-      >
-        <Search size={14} />
-        <span>Search</span>
-      </button>
 
       <Dock onOpenApp={onOpenApp} />
     </motion.section>

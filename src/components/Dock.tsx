@@ -8,6 +8,8 @@ import { motion } from "motion/react";
 
 import AppIcon from "./AppIcon";
 
+import { texts } from "../config/texts";
+
 interface DockProps {
   onOpenApp: (appId: string) => void;
 }
@@ -15,28 +17,28 @@ interface DockProps {
 const dockApps = [
   {
     id: "messages",
-    name: "Messages",
+    name: texts.homeScreen.apps.messages,
     icon: MessageCircle,
     gradient:
       "linear-gradient(145deg, #69e59b, #209b67)",
   },
   {
     id: "photos",
-    name: "Photos",
+    name: texts.homeScreen.apps.photos,
     icon: Image,
     gradient:
       "linear-gradient(145deg, #ff9a9e, #a66cff)",
   },
   {
     id: "music",
-    name: "Music",
+    name: texts.homeScreen.apps.music,
     icon: Music,
     gradient:
       "linear-gradient(145deg, #ff6f91, #6d4aff)",
   },
   {
     id: "gift",
-    name: "Gift",
+    name: texts.homeScreen.apps.gift,
     icon: Gift,
     gradient:
       "linear-gradient(145deg, #ff8fab, #e33d74)",

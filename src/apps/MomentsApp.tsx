@@ -1,7 +1,9 @@
 import { motion } from "motion/react";
-import { ChevronRight, Sparkles } from "lucide-react";
+import { ChevronLeft, Sparkles } from "lucide-react";
 
 import AppWindow from "../components/AppWindow";
+
+import { texts } from "../config/texts";
 
 interface MomentsAppProps {
   onBack: () => void;
@@ -15,32 +17,12 @@ interface Moment {
   text: string;
 }
 
-const moments: Moment[] = [
-  {
-    id: 1,
-    date: "SOMEWHERE ALONG THE WAY",
-    title: "We started talking.",
-    text: "And somehow, a random person on the internet slowly became someone I genuinely cared about.",
-  },
-  {
-    id: 2,
-    date: "A LITTLE LATER",
-    title: "The conversations got longer.",
-    text: "One conversation became another, and suddenly there was always something else to talk about.",
-  },
-  {
-    id: 3,
-    date: "SOME GOOD DAYS",
-    title: "We made some pretty good memories.",
-    text: "Even if they happened through a screen, they were still real moments.",
-  },
-  {
-    id: 4,
-    date: "AND THEN",
-    title: "Here we are.",
-    text: "Another year, another birthday, and somehow I'm still here making an entire website for you.",
-  },
-];
+const moments: Moment[] = texts.moments.items.map(
+  (item, i) => ({
+    id: i + 1,
+    ...item,
+  }),
+);
 
 export default function MomentsApp({
   onBack,
@@ -68,19 +50,17 @@ export default function MomentsApp({
           </div>
 
           <span>
-            A LITTLE TIMELINE
+            {texts.moments.kicker}
           </span>
 
           <h1>
-            Somehow,
+            {texts.moments.titleLine1}
             <br />
-            we're here.
+            {texts.moments.titleLine2}
           </h1>
 
           <p>
-            A few moments from this
-            weird little internet
-            friendship.
+            {texts.moments.description}
           </p>
         </motion.div>
 
@@ -150,25 +130,22 @@ export default function MomentsApp({
           />
 
           <h2>
-            And somehow,
+            {texts.moments.endingTitleLine1}
             <br />
-            here we are.
+            {texts.moments.endingTitleLine2}
           </h2>
 
           <p>
-            I guess some friendships
-            don't really need a place
-            to exist.
+            {texts.moments.endingText}
           </p>
 
           <button
             className="moments-continue glass"
             onClick={onContinue}
           >
-            There's something
-            I want to tell you
+            {texts.moments.continue}
 
-            <ChevronRight
+            <ChevronLeft
               size={16}
             />
           </button>

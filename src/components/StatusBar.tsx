@@ -1,9 +1,30 @@
+import { useEffect, useState } from "react";
 import { BatteryFull, Wifi } from "lucide-react";
 
+function formatTime(date: Date) {
+  return date.toLocaleTimeString("en-US", {
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: false,
+  });
+}
+
 export default function StatusBar() {
+  const [time, setTime] = useState(() =>
+    formatTime(new Date()),
+  );
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setTime(formatTime(new Date()));
+    }, 10000);
+
+    return () => clearInterval(interval);
+  }, []);
+
   return (
     <header className="status-bar">
-      <span className="status-time">9:41</span>
+      <span className="status-time">{time}</span>
 
       <div className="dynamic-island" />
 

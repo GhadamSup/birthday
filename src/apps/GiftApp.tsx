@@ -51,25 +51,25 @@ export default function GiftApp({
                             </motion.div>
 
                             <span>
-                                ONE LAST THING
+                                یه چیز آخری
                             </span>
 
                             <h1>
-                                I got you
+                                یه چیزی
                                 <br />
-                                something.
+                                برات خریدم.
                             </h1>
 
                             <p>
-                                Okay... technically,
-                                it's not wrapped.
-                                But you get the idea.
+                                خب... از نظر فنی
+                                کادوپیچ نیست.
+                                ولی منظورمو می‌فهمی.
                             </p>
                         </div>
 
                         <motion.button
                             className="gift-box"
-                            aria-label="Open gift"
+                            aria-label="باز کردن هدیه"
                             onClick={() =>
                                 setOpened(true)
                             }
@@ -101,7 +101,7 @@ export default function GiftApp({
                             </div>
 
                             <span className="gift-tap">
-                                TAP TO OPEN
+                                لمس کنید
                             </span>
                         </motion.button>
                     </motion.div>
@@ -203,29 +203,30 @@ export default function GiftApp({
                             </motion.div>
 
                             <span>
-                                HAPPY BIRTHDAY
+                                تولدت مبارک
                             </span>
 
                             <h1>
-                                This one's
+                                این یکی
                                 <br />
-                                for you.
+                                مال توئه.
                             </h1>
 
                             <p>
-                                I hope this little corner
-                                of the internet made you
-                                smile.
+                                امیدوارم این گوشه
+                                کوچیک اینترنت
+                                خنده‌رو لبانت
+                                آورده باشه.
                             </p>
 
                             <p>
-                                You deserve a really,
-                                really good year.
+                                تو لایق یه سال
+                                خیلی خیلی خوبی.
                             </p>
 
                             <div className="gift-final">
                                 <span>
-                                    Happy Birthday ❤️
+                                    تولدت مبارک ❤️
                                 </span>
                             </div>
 
@@ -233,7 +234,7 @@ export default function GiftApp({
                                 className="gift-close"
                                 onClick={onBack}
                             >
-                                Back to the beginning
+                                برگرد به اول
                             </button>
                         </motion.div>
                     </motion.div>
