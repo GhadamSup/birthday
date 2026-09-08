@@ -20,7 +20,7 @@ export const texts = {
   },
 
   messages: {
-    profileName: "یکی که دوسش داری",
+    profileName: "یکی که باهاش دوستی",
     profileSubtitle: "چت خصوصی",
     messages: [
       "سلام!",
