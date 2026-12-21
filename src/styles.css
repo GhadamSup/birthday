@@ -3949,3 +3949,17 @@ button {
     0 0 10px
     rgba(200, 150, 255, 0.7);
 }
+/* Supplied app artwork */
+.app-icon-image::before,
+.app-icon-image::after {
+  display: none;
+}
+
+.app-icon-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.app-icon-enlarged img { transform: scale(1.15); }

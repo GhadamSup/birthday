@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from "react";
-import { AnimatePresence } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 
 import AppShell from "./components/AppShell";
 import StatusBar from "./components/StatusBar";
@@ -34,6 +34,9 @@ export default function App() {
   });
 
   const [ccOpen, setCcOpen] = useState(false);
+  const [page, setPage] = useState(0);
+  const [origin, setOrigin] = useState({ x: 0, y: 0, scaleX: 0.16, scaleY: 0.16 });
+  const reduceMotion = useReducedMotion();
   const touchStartY = useRef(0);
 
   const handleTouchStart = useCallback(
@@ -67,7 +70,14 @@ export default function App() {
     });
   };
 
-  const openApp = (appId: string) => {
+  const openApp = (appId: string, rect?: DOMRect) => {
+    const phone = document.querySelector(".phone-interface")?.getBoundingClientRect();
+    setOrigin(rect && phone ? {
+      x: rect.left + rect.width / 2 - (phone.left + phone.width / 2),
+      y: rect.top + rect.height / 2 - (phone.top + phone.height / 2),
+      scaleX: rect.width / phone.width,
+      scaleY: rect.height / phone.height,
+    } : { x: 0, y: 0, scaleX: 0.16, scaleY: 0.16 });
     setScreen({
       type: "app",
       appId,
@@ -94,7 +104,7 @@ export default function App() {
         onClose={() => setCcOpen(false)}
       />
 
-      <AnimatePresence mode="wait">
+      <AnimatePresence>
         {screen.type === "lock" && (
           <LockScreen
             key="lock"
@@ -106,13 +116,25 @@ export default function App() {
           />
         )}
 
-        {screen.type === "home" && (
+        {screen.type !== "lock" && (
           <HomeScreen
             key="home"
             onOpenApp={openApp}
+            page={page}
+            onPageChange={setPage}
+            active={screen.type === "home"}
           />
         )}
 
+        {screen.type === "app" && (
+          <motion.div
+            key={screen.appId}
+            className="app-launch-surface"
+            initial={reduceMotion ? { opacity: 0 } : { opacity: 0.8, ...origin, borderRadius: 60 }}
+            animate={{ opacity: 1, x: 0, y: 0, scaleX: 1, scaleY: 1, borderRadius: 0 }}
+            exit={reduceMotion ? { opacity: 0 } : { opacity: 0, ...origin, borderRadius: 60 }}
+            transition={{ duration: reduceMotion ? 0.12 : 0.38, ease: [0.22, 1, 0.36, 1] }}
+          >
         {screen.type === "app" &&
           screen.appId === "messages" && (
             <MessagesApp
@@ -178,9 +200,11 @@ export default function App() {
               onBack={goHome}
             />
           )}
+          </motion.div>
+        )}
       </AnimatePresence>
 
-      <HomeIndicator />
+      <HomeIndicator onHome={screen.type === "app" && !ccOpen ? goHome : undefined} />
     </AppShell>
   );
 }

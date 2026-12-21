@@ -13,7 +13,7 @@ interface LockScreenProps {
 }
 
 function formatDate(date: Date) {
-  return date.toLocaleDateString("fa-IR", {
+  return date.toLocaleDateString("en-US", {
     weekday: "long",
     month: "long",
     day: "numeric",
@@ -21,7 +21,7 @@ function formatDate(date: Date) {
 }
 
 function formatTime(date: Date) {
-  return date.toLocaleTimeString("fa-IR", {
+  return date.toLocaleTimeString("en-US", {
     hour: "numeric",
     minute: "2-digit",
     hour12: false,

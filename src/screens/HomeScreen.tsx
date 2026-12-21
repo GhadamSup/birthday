@@ -6,7 +6,8 @@ import {
   NotebookPen,
   Sparkles,
 } from "lucide-react";
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
+import { useRef } from "react";
 
 import Dock from "../components/Dock";
 import AppIcon from "../components/AppIcon";
@@ -17,7 +18,10 @@ import PhotoWidget from "../components/widgets/PhotoWidget";
 import { texts } from "../config/texts";
 
 interface HomeScreenProps {
-  onOpenApp: (appId: string) => void;
+  onOpenApp: (appId: string, rect?: DOMRect) => void;
+  page: number;
+  onPageChange: (page: number) => void;
+  active: boolean;
 }
 
 const row1Apps = [
@@ -71,10 +75,42 @@ const row2Apps = [
 
 export default function HomeScreen({
   onOpenApp,
+  page,
+  onPageChange,
+  active,
 }: HomeScreenProps) {
+  const touch = useRef<{ x: number; y: number } | null>(null);
+  const swiped = useRef(false);
+  const reduceMotion = useReducedMotion();
   return (
     <motion.section
       className="home-screen"
+      inert={!active}
+      aria-hidden={!active || undefined}
+      onTouchStart={(event) => {
+        const point = event.touches[0];
+        touch.current = { x: point.clientX, y: point.clientY };
+        swiped.current = false;
+      }}
+      onTouchEnd={(event) => {
+        if (!touch.current) return;
+        const dx = event.changedTouches[0].clientX - touch.current.x;
+        const dy = event.changedTouches[0].clientY - touch.current.y;
+        if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+          swiped.current = true;
+          window.setTimeout(() => { swiped.current = false; }, 350);
+          onPageChange(Math.max(0, Math.min(1, page + (dx < 0 ? 1 : -1))));
+        }
+        touch.current = null;
+      }}
+      onTouchCancel={() => { touch.current = null; }}
+      onClickCapture={(event) => {
+        if (swiped.current) {
+          event.preventDefault();
+          event.stopPropagation();
+          swiped.current = false;
+        }
+      }}
       initial={{
         opacity: 0,
         y: 30,
@@ -90,83 +126,37 @@ export default function HomeScreen({
         ease: [0.16, 1, 0.3, 1],
       }}
     >
-      <div className="home-grid">
-        <div className="home-grid-clock">
+      <div className="launcher-content">
+        {page === 0 && <div className="launcher-widgets">
           <ClockWidget />
-        </div>
-
-        {row1Apps.map((app, index) => (
-          <motion.div
-            key={app.id}
-            className="home-grid-app"
-            style={{
-              gridRow: `${index < 2 ? 1 : 2}`,
-              gridColumn: `${3 + (index % 2)}`,
-            }}
-            initial={{
-              opacity: 0,
-              y: 20,
-              scale: 0.8,
-            }}
-            animate={{
-              opacity: 1,
-              y: 0,
-              scale: 1,
-            }}
-            transition={{
-              delay: 0.08 + index * 0.05,
-              duration: 0.45,
-              ease: [0.16, 1, 0.3, 1],
-            }}
-          >
-            <AppIcon
-              name={app.name}
-              icon={app.icon}
-              gradient={app.gradient}
-              badge={app.badge}
-              onClick={() => onOpenApp(app.id)}
-            />
-          </motion.div>
-        ))}
-
-        {row2Apps.map((app, index) => (
-          <motion.div
-            key={app.id}
-            className="home-grid-app"
-            style={{
-              gridRow: "3",
-              gridColumn: `${1 + index}`,
-            }}
-            initial={{
-              opacity: 0,
-              y: 20,
-              scale: 0.8,
-            }}
-            animate={{
-              opacity: 1,
-              y: 0,
-              scale: 1,
-            }}
-            transition={{
-              delay: 0.28 + index * 0.05,
-              duration: 0.45,
-              ease: [0.16, 1, 0.3, 1],
-            }}
-          >
-            <AppIcon
-              name={app.name}
-              icon={app.icon}
-              gradient={app.gradient}
-              onClick={() => onOpenApp(app.id)}
-            />
-          </motion.div>
-        ))}
-
-        <div className="home-grid-photo">
           <PhotoWidget onOpenApp={onOpenApp} />
-        </div>
-      </div>
+        </div>}
 
+        <motion.div className="launcher-app-grid" key={page}
+          initial={reduceMotion ? false : { opacity: 0, x: page === 0 ? -18 : 18 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.22 }}
+        >
+          {(page === 0 ? row1Apps : row2Apps).map((app) => (
+            <AppIcon
+              key={app.id}
+              appId={app.id}
+              name={app.name}
+              icon={app.icon}
+              gradient={app.gradient}
+              badge={"badge" in app ? app.badge : undefined}
+              onClick={(event) => onOpenApp(app.id, event.currentTarget.querySelector(".app-icon")?.getBoundingClientRect())}
+            />
+          ))}
+        </motion.div>
+      </div>
+      <nav className="launcher-pages" aria-label="Home screen pages">
+        {[0, 1].map((index) => (
+          <button key={index} aria-label={`Page ${index + 1}`}
+            aria-current={page === index ? "page" : undefined}
+            onClick={() => onPageChange(index)}><span /></button>
+        ))}
+      </nav>
       <Dock onOpenApp={onOpenApp} />
     </motion.section>
   );

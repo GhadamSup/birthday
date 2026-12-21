@@ -1,5 +1,4 @@
 import { ArrowLeft } from "lucide-react";
-import { motion } from "motion/react";
 import type { ReactNode } from "react";
 
 import { texts } from "../config/texts";
@@ -16,30 +15,8 @@ export default function AppWindow({
   onBack,
 }: AppWindowProps) {
   return (
-    <motion.section
+    <section
       className="app-window"
-      initial={{
-        opacity: 0,
-        scale: 0.88,
-        y: 30,
-        borderRadius: 60,
-      }}
-      animate={{
-        opacity: 1,
-        scale: 1,
-        y: 0,
-        borderRadius: 0,
-      }}
-      exit={{
-        opacity: 0,
-        scale: 0.92,
-        y: 20,
-        borderRadius: 40,
-      }}
-      transition={{
-        duration: 0.45,
-        ease: [0.16, 1, 0.3, 1],
-      }}
     >
       <header className="app-window-header">
         <button
@@ -58,6 +35,6 @@ export default function AppWindow({
       <div className="app-window-content">
         {children}
       </div>
-    </motion.section>
+    </section>
   );
 }

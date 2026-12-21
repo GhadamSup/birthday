@@ -11,7 +11,7 @@ import AppIcon from "./AppIcon";
 import { texts } from "../config/texts";
 
 interface DockProps {
-  onOpenApp: (appId: string) => void;
+  onOpenApp: (appId: string, rect?: DOMRect) => void;
 }
 
 const dockApps = [
@@ -68,10 +68,11 @@ export default function Dock({
       {dockApps.map((app) => (
         <AppIcon
           key={app.id}
-          name=""
+          appId={app.id}
+          name={app.name}
           icon={app.icon}
           gradient={app.gradient}
-          onClick={() => onOpenApp(app.id)}
+          onClick={(event) => onOpenApp(app.id, event.currentTarget.querySelector(".app-icon")?.getBoundingClientRect())}
         />
       ))}
     </motion.div>

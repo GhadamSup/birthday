@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="base" x2=".8" y2="1">
+      <stop stop-color="#111b48"/><stop offset=".48" stop-color="#443b91"/><stop offset="1" stop-color="#c365a4"/>
+    </linearGradient>
+    <linearGradient id="blue" x1=".05" y1="0" x2=".9" y2="1">
+      <stop stop-color="#89d9ff"/><stop offset=".24" stop-color="#5799f1"/><stop offset=".62" stop-color="#424dc0"/><stop offset="1" stop-color="#222365"/>
+    </linearGradient>
+    <linearGradient id="pink" x1=".15" y1="0" x2=".8" y2="1">
+      <stop stop-color="#ffd0dd"/><stop offset=".25" stop-color="#ec8eba"/><stop offset=".62" stop-color="#a64caa"/><stop offset="1" stop-color="#503477"/>
+    </linearGradient>
+    <radialGradient id="light" cx=".2" cy=".15" r=".85">
+      <stop stop-color="#d4efff" stop-opacity=".7"/><stop offset="1" stop-color="#a9b9ff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <path fill="url(#base)" d="M0 0h430v900H0z"/>
+  <path fill="url(#blue)" d="M-130 100C30-92 284-80 418 67c135 149 70 285-83 391C157 581-21 598-109 450z"/>
+  <path fill="url(#light)" d="M-130 100C30-92 284-80 418 67c135 149 70 285-83 391C157 581-21 598-109 450z"/>
+  <path fill="url(#pink)" d="M-78 605c126-111 241-74 361-161 85-62 157-145 230-183v670H-78z"/>
+  <path fill="#f5a5cd" opacity=".2" d="M-78 605c126-111 241-74 361-161 85-62 157-145 230-183-93 75-146 154-226 207C155 559 48 515-78 631z"/>
+</svg>

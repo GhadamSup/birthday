@@ -5,7 +5,7 @@ import { ChevronRight } from "lucide-react";
 import { texts } from "../../config/texts";
 
 interface PhotoWidgetProps {
-  onOpenApp: (appId: string) => void;
+  onOpenApp: (appId: string, rect?: DOMRect) => void;
 }
 
 const photos = texts.photoWidget.items.map(
@@ -27,7 +27,7 @@ export default function PhotoWidget({
   return (
     <button
       className="widget widget-photo"
-      onClick={() => onOpenApp("photos")}
+      onClick={(event) => onOpenApp("photos", event.currentTarget.getBoundingClientRect())}
     >
       <img
         src={photo.src}
