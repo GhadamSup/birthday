@@ -23,7 +23,7 @@ export default function ClockWidget() {
   return (
     <div className="widget widget-clock">
       <div className="widget-clock-face">
-        <svg viewBox="0 0 200 200">
+        <svg viewBox="0 0 200 200" role="img" aria-label={`Clock: ${time.toLocaleTimeString("en-US")}`}>
           {/* White face */}
           <circle
             cx="100"

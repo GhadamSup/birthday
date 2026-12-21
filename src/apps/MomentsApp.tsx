@@ -1,5 +1,5 @@
 import { motion } from "motion/react";
-import { ChevronLeft, Sparkles } from "lucide-react";
+import { ChevronRight, Sparkles } from "lucide-react";
 
 import AppWindow from "../components/AppWindow";
 
@@ -145,7 +145,7 @@ export default function MomentsApp({
           >
             {texts.moments.continue}
 
-            <ChevronLeft
+            <ChevronRight
               size={16}
             />
           </button>

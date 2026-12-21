@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Heart, Send } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 
@@ -27,6 +27,15 @@ export default function MessagesApp({
 }: MessagesAppProps) {
     const [visibleMessages, setVisibleMessages] =
         useState<Message[]>([]);
+    const [draft, setDraft] = useState("");
+    const nextId = useRef(-1);
+    const endRef = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        if (visibleMessages.some((message) => message.fromMe)) {
+            endRef.current?.scrollIntoView({ block: "nearest" });
+        }
+    }, [visibleMessages]);
 
     useEffect(() => {
         const timers = messages.map((message, index) =>
@@ -64,7 +73,7 @@ export default function MessagesApp({
                     </span>
                 </div>
 
-                <div className="message-list">
+                <div className="message-list" aria-live="polite" aria-relevant="additions">
                     <AnimatePresence initial={false}>
                         {visibleMessages.map((message) => (
                             <motion.div
@@ -113,20 +122,28 @@ export default function MessagesApp({
                                 onClick={onContinue}
                             >
                                 {texts.messages.continue}
-                                <span>←</span>
+                                <span aria-hidden="true">→</span>
                             </motion.button>
                         )}
                 </div>
 
-                <div className="fake-message-input glass">
-                    <span>
-                        {texts.messages.inputPlaceholder}
-                    </span>
-
-                    <button aria-label={texts.messages.sendAriaLabel}>
+                <div ref={endRef} />
+                <form className="fake-message-input glass" onSubmit={(event) => {
+                    event.preventDefault();
+                    const text = draft.trim();
+                    if (!text) return;
+                    const id = nextId.current--;
+                    setVisibleMessages((current) => [
+                        ...current, { id, text, fromMe: true },
+                    ]);
+                    setDraft("");
+                }}>
+                    <input value={draft} onChange={(event) => setDraft(event.target.value)}
+                        placeholder={texts.messages.inputPlaceholder} aria-label="Message" maxLength={500} />
+                    <button type="submit" disabled={!draft.trim()} aria-label={texts.messages.sendAriaLabel}>
                         <Send size={16} />
                     </button>
-                </div>
+                </form>
             </div>
         </AppWindow>
     );

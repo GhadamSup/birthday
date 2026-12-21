@@ -1,0 +1,253 @@
+/* Lock screen and system controls */
+.lock-screen {
+  background: #443b91 url("/launcher-wallpaper.svg") center / cover no-repeat;
+  touch-action: none;
+  z-index: 20;
+}
+
+.lock-content {
+  flex: 1;
+  min-height: 0;
+  padding-top: clamp(16px, 5vh, 52px);
+}
+
+.lock-state-icon {
+  margin-bottom: 12px;
+  color: rgb(255 255 255 / 85%);
+}
+
+.lock-date {
+  font-size: 17px;
+  font-weight: 600;
+  color: rgb(255 255 255 / 88%);
+}
+
+.lock-clock {
+  font-size: clamp(72px, 23vw, 116px);
+  font-weight: 500;
+  letter-spacing: -0.07em;
+  font-variant-numeric: tabular-nums;
+}
+
+.lock-content .notification {
+  margin-top: auto;
+  margin-bottom: clamp(12px, 4vh, 40px);
+  background: rgb(35 27 63 / 40%);
+  border: 1px solid rgb(255 255 255 / 22%);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+}
+
+.notification-header,
+.notification-content p { color: rgb(255 255 255 / 75%); }
+
+.unlock-area {
+  min-height: 60px;
+  flex-shrink: 0;
+  justify-content: center;
+  color: rgb(255 255 255 / 85%);
+}
+
+.unlock-area:focus-visible {
+  outline: 2px solid white;
+  border-radius: 16px;
+}
+
+.system-shade {
+  position: absolute;
+  inset: 0;
+  z-index: 80;
+  background: black;
+  pointer-events: none;
+}
+
+.phone-interface:has(.system-focus-active) .app-badge {
+  display: none;
+}
+
+.cc-trigger {
+  background: transparent;
+  touch-action: none;
+}
+
+.system-control-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: calc(42px + var(--safe-top)) 14px 20px;
+  background: rgb(15 13 29 / 44%);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+}
+
+.system-control-panel {
+  width: min(100%, 390px);
+  max-height: 100%;
+  overflow-y: auto;
+  padding: 20px;
+  border: 1px solid rgb(255 255 255 / 20%);
+  border-radius: 34px;
+  background: rgb(45 39 65 / 65%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 20%), 0 18px 50px rgb(0 0 0 / 22%);
+}
+
+.system-control-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.system-control-header h2 {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 650;
+  letter-spacing: -0.04em;
+}
+
+.system-control-close {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 16%);
+}
+
+.system-control-shortcuts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.system-control-shortcuts button,
+.system-focus {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgb(255 255 255 / 14%);
+  border: 1px solid rgb(255 255 255 / 13%);
+}
+
+.system-control-shortcuts button {
+  min-height: 72px;
+  flex-direction: column;
+  gap: 6px;
+  border-radius: 22px;
+  font-size: 11px;
+}
+
+.system-focus {
+  width: 100%;
+  margin-top: 12px;
+  padding: 12px 16px;
+  justify-content: flex-start;
+  gap: 10px;
+  border-radius: 22px;
+  font-weight: 600;
+}
+
+.system-focus small {
+  margin-left: auto;
+  opacity: 0.75;
+  font-weight: 400;
+}
+
+.system-focus.is-on {
+  background: #f0e9ff;
+  color: #423378;
+}
+
+.system-sliders {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.system-slider {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: clamp(105px, 22vh, 180px);
+  padding-bottom: 14px;
+  border-radius: 26px;
+  background: rgb(0 0 0 / 24%);
+  border: 1px solid rgb(255 255 255 / 15%);
+}
+
+.system-slider-fill {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  background: rgb(255 255 255 / 85%);
+  pointer-events: none;
+}
+
+.system-slider svg {
+  position: relative;
+  color: #55506b;
+  pointer-events: none;
+}
+
+.system-slider input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  writing-mode: vertical-lr;
+  direction: rtl;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.system-slider:focus-within {
+  outline: 2px solid white;
+  outline-offset: 2px;
+}
+
+.system-control-note {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  justify-content: center;
+  margin-top: 16px;
+  font-size: 12px;
+  color: rgb(255 255 255 / 75%);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.launcher-widgets .widget-clock {
+  padding: 5%;
+  background: #f8f8fa;
+}
+
+.launcher-widgets .widget-photo-overlay {
+  padding: 12px;
+}
+
+@media (max-height: 550px) {
+  .lock-content { padding-top: 4px; }
+  .lock-state-icon { margin-bottom: 4px; }
+  .lock-clock { font-size: 64px; }
+  .system-control-panel { padding: 12px; }
+  .system-control-shortcuts button { min-height: 50px; }
+}

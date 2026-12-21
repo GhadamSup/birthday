@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ChevronRight, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 
@@ -31,19 +31,28 @@ export default function GalleryApp({
 }: GalleryAppProps) {
   const [selectedItem, setSelectedItem] =
     useState<GalleryItem | null>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!selectedItem) return;
+    const previousFocus = document.activeElement as HTMLElement | null;
+    closeRef.current?.focus();
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setSelectedItem(null);
       }
+      if (event.key === "Tab") {
+        event.preventDefault();
+        closeRef.current?.focus();
+      }
     };
 
     document.addEventListener("keydown", handleKeyDown);
-    return () =>
+    return () => {
       document.removeEventListener("keydown", handleKeyDown);
+      previousFocus?.focus();
+    };
   }, [selectedItem]);
 
   return (
@@ -139,6 +148,9 @@ export default function GalleryApp({
             >
               <motion.div
                 className="gallery-viewer-content"
+                role="dialog"
+                aria-modal="true"
+                aria-label={selectedItem.caption}
                 initial={{
                   opacity: 0,
                   scale: 0.88,
@@ -168,6 +180,7 @@ export default function GalleryApp({
                 }
               >
                 <button
+                  ref={closeRef}
                   className="gallery-close glass"
                   onClick={() =>
                     setSelectedItem(null)

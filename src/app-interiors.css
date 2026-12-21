@@ -1,0 +1,231 @@
+/* App navigation and reading surfaces */
+.app-launch-surface {
+  contain: paint;
+}
+
+.app-window {
+  background: #17171e;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.app-window-header {
+  height: auto;
+  min-height: calc(82px + var(--safe-top));
+  padding: calc(34px + var(--safe-top)) 14px 8px;
+  grid-template-columns: minmax(68px, 1fr) auto minmax(68px, 1fr);
+  border-bottom: 1px solid rgb(255 255 255 / 10%);
+  background: #202028;
+}
+
+.app-window-header h2 {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+
+.app-back-button {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 1px;
+  width: auto;
+  height: 44px;
+  padding: 0 4px;
+  border-radius: 10px;
+  background: transparent;
+  color: #b5a7ff;
+  font-size: 17px;
+  font-weight: 400;
+}
+
+.app-back-button:active {
+  transform: none;
+  opacity: 0.65;
+  background: transparent;
+}
+
+.app-header-spacer { justify-self: end; }
+
+.app-window-content {
+  padding: 20px 18px calc(34px + var(--safe-bottom));
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 25%) transparent;
+}
+
+.app-window-content h1,
+.gift-app h1 {
+  letter-spacing: -0.045em;
+  line-height: 1.08;
+}
+
+.gallery-app,
+.letter-app,
+.moments-app {
+  padding-inline: 0;
+}
+
+.letter-paper.glass,
+.moment-content {
+  background: #262630;
+  border: 1px solid rgb(255 255 255 / 9%);
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.letter-paper {
+  border-radius: 22px;
+  padding: 24px 20px;
+}
+
+.letter-paper p {
+  font-size: 16px;
+  line-height: 1.65;
+  color: rgb(255 255 255 / 82%);
+}
+
+.message-bubble {
+  font-size: 16px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.message-from-her .message-bubble {
+  background: #34343e;
+  color: white;
+}
+
+.message-from-me .message-bubble {
+  background: #6753c4;
+  color: white;
+}
+
+.fake-message-input {
+  position: sticky;
+  bottom: 0;
+  left: auto;
+  right: auto;
+  width: 100%;
+  max-width: none;
+  margin: auto 0 0;
+  gap: 8px;
+  background: #282832;
+  border: 1px solid rgb(255 255 255 / 15%);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.fake-message-input input {
+  width: 100%;
+  min-width: 0;
+  padding: 8px 0;
+  border: 0;
+  outline: none;
+  color: white;
+  background: transparent;
+  font: inherit;
+  font-size: 16px;
+}
+
+.fake-message-input input::placeholder { color: #aaaab6; }
+.fake-message-input button:disabled { opacity: 0.45; cursor: default; }
+
+.gallery-viewer {
+  position: absolute;
+  background: rgb(10 10 17 / 84%);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+.gallery-viewer-content {
+  padding: 14px;
+  border-radius: 24px;
+  background: #262630;
+  border: 1px solid rgb(255 255 255 / 12%);
+}
+
+.gallery-viewer-content img { border-radius: 16px; }
+.gallery-close { top: 20px; right: 20px; }
+
+.music-next,
+.gallery-continue,
+.message-continue,
+.moments-continue,
+.letter-continue,
+.gift-close {
+  background: #b5a7ff;
+  color: #211843;
+  border: 0;
+  border-radius: 999px;
+  font-weight: 600;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.gift-app {
+  position: absolute;
+  background: #17171e;
+}
+
+.gift-app > .app-window-header {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 5;
+}
+
+.gift-screen,
+.gift-reveal {
+  padding-top: calc(88px + var(--safe-top));
+}
+
+.app-launch-surface button:focus-visible,
+.app-launch-surface input:focus-visible {
+  outline: 2px solid #c3b7ff;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-launch-surface *,
+  .app-launch-surface *::before,
+  .app-launch-surface *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Keep the viewer centered within the phone while the gallery scrolls. */
+.gallery-viewer { position: fixed; }
+
+.music-art {
+  border-radius: 24px;
+  box-shadow: 0 14px 32px rgb(0 0 0 / 32%);
+}
+
+.music-art img { border-radius: inherit; }
+
+.gallery-card,
+.gallery-card img { border-radius: 16px; }
+
+.moment-content h2 { font-size: 19px; }
+.moment-content p,
+.moments-intro p,
+.letter-header p,
+.gallery-intro p { line-height: 1.55; }
+
+@media (max-width: 360px) {
+  .app-window-content { padding-inline: 12px; }
+  .app-window-header { padding-inline: 8px; }
+  .letter-paper { padding: 18px 14px; }
+}
+
+/* Keep focus and scrollIntoView from moving the simulated device. */
+html,
+body,
+#root,
+.app-shell,
+.phone-interface {
+  overflow: clip;
+}

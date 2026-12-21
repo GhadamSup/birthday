@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react";
+import { useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 
 import AppShell from "./components/AppShell";
@@ -34,36 +34,12 @@ export default function App() {
   });
 
   const [ccOpen, setCcOpen] = useState(false);
+  const [brightness, setBrightness] = useState(100);
+  const [volume, setVolume] = useState(50);
+  const [focus, setFocus] = useState(false);
   const [page, setPage] = useState(0);
   const [origin, setOrigin] = useState({ x: 0, y: 0, scaleX: 0.16, scaleY: 0.16 });
   const reduceMotion = useReducedMotion();
-  const touchStartY = useRef(0);
-
-  const handleTouchStart = useCallback(
-    (e: React.TouchEvent) => {
-      touchStartY.current = e.touches[0].clientY;
-    },
-    [],
-  );
-
-  const handleTouchEnd = useCallback(
-    (e: React.TouchEvent) => {
-      const dy =
-        e.changedTouches[0].clientY - touchStartY.current;
-      const touchX = e.changedTouches[0].clientX;
-      const screenWidth = window.innerWidth;
-
-      if (
-        dy > 50 &&
-        touchX > screenWidth * 0.6 &&
-        screen.type !== "lock"
-      ) {
-        setCcOpen(true);
-      }
-    },
-    [screen.type],
-  );
-
   const goHome = () => {
     setScreen({
       type: "home",
@@ -86,23 +62,28 @@ export default function App() {
 
   return (
     <AppShell>
-      <div
-        className="cc-trigger"
-        onTouchStart={handleTouchStart}
-        onTouchEnd={handleTouchEnd}
-        onClick={() => {
-          if (screen.type !== "lock") {
-            setCcOpen(true);
-          }
-        }}
-      />
+      {screen.type !== "lock" && (
+        <button className="cc-trigger" aria-label="Open Control Center"
+          disabled={ccOpen}
+          onClick={() => setCcOpen(true)}
+          onTouchEnd={() => setCcOpen(true)} />
+      )}
 
       <StatusBar />
 
       <ControlCenter
         isOpen={ccOpen}
         onClose={() => setCcOpen(false)}
+        brightness={brightness}
+        onBrightness={setBrightness}
+        volume={volume}
+        onVolume={setVolume}
+        focus={focus}
+        onFocus={setFocus}
+        onOpenApp={openApp}
       />
+      <div className={`system-shade ${focus ? "system-focus-active" : ""}`}
+        style={{ opacity: (100 - brightness) / 100 * 0.8 }} aria-hidden="true" />
 
       <AnimatePresence>
         {screen.type === "lock" && (
@@ -122,7 +103,7 @@ export default function App() {
             onOpenApp={openApp}
             page={page}
             onPageChange={setPage}
-            active={screen.type === "home"}
+            active={screen.type === "home" && !ccOpen}
           />
         )}
 
@@ -130,6 +111,8 @@ export default function App() {
           <motion.div
             key={screen.appId}
             className="app-launch-surface"
+            inert={ccOpen}
+            aria-hidden={ccOpen || undefined}
             initial={reduceMotion ? { opacity: 0 } : { opacity: 0.8, ...origin, borderRadius: 60 }}
             animate={{ opacity: 1, x: 0, y: 0, scaleX: 1, scaleY: 1, borderRadius: 0 }}
             exit={reduceMotion ? { opacity: 0 } : { opacity: 0, ...origin, borderRadius: 60 }}
@@ -162,6 +145,7 @@ export default function App() {
           screen.appId === "music" && (
             <MusicApp
               key="music"
+              volume={volume}
               onBack={goHome}
               onContinue={() => {
                 openApp("moments");
@@ -198,6 +182,10 @@ export default function App() {
             <GiftApp
               key="gift"
               onBack={goHome}
+              onRestart={() => {
+                setPage(0);
+                setScreen({ type: "lock" });
+              }}
             />
           )}
           </motion.div>

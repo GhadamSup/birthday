@@ -16,15 +16,21 @@ import { texts } from "../config/texts";
 interface MusicAppProps {
     onBack: () => void;
     onContinue: () => void;
+    volume: number;
 }
 
 export default function MusicApp({
     onBack,
     onContinue,
+    volume,
 }: MusicAppProps) {
     const audioRef = useRef<HTMLAudioElement | null>(
         null,
     );
+
+    useEffect(() => {
+        if (audioRef.current) audioRef.current.volume = volume / 100;
+    }, [volume]);
 
     const [isPlaying, setIsPlaying] =
         useState(false);

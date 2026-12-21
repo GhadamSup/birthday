@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Heart, LockKeyhole } from "lucide-react";
 import {
   motion,
@@ -32,6 +32,7 @@ export default function LockScreen({
   onUnlock,
 }: LockScreenProps) {
   const [now, setNow] = useState(() => new Date());
+  const touchStart = useRef<number | null>(null);
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -58,6 +59,14 @@ export default function LockScreen({
   return (
     <motion.section
       className="lock-screen"
+      onTouchStart={(event) => { touchStart.current = event.touches[0].clientY; }}
+      onTouchEnd={(event) => {
+        if (touchStart.current !== null && touchStart.current - event.changedTouches[0].clientY > 85) {
+          onUnlock();
+        }
+        touchStart.current = null;
+      }}
+      onTouchCancel={() => { touchStart.current = null; }}
       initial={{
         opacity: 0,
         scale: 1.03,
@@ -80,6 +89,7 @@ export default function LockScreen({
         className="lock-content"
         style={{ opacity: fade }}
       >
+        <LockKeyhole className="lock-state-icon" size={19} aria-hidden="true" />
         <div className="lock-date">
           {formatDate(now)}
         </div>
@@ -121,6 +131,7 @@ export default function LockScreen({
         tabIndex={0}
         role="button"
         aria-label={texts.lockScreen.unlockAriaLabel}
+        onClick={onUnlock}
         drag="y"
         dragConstraints={{
           top: -170,

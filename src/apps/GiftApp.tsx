@@ -1,19 +1,23 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { Sparkles } from "lucide-react";
+import AppNavigation from "../components/AppNavigation";
 
 interface GiftAppProps {
     onBack: () => void;
+    onRestart: () => void;
 }
 
 export default function GiftApp({
     onBack,
+    onRestart,
 }: GiftAppProps) {
     const [opened, setOpened] =
         useState(false);
 
     return (
         <div className="gift-app">
+            <AppNavigation title="Gift" onBack={onBack} />
             <AnimatePresence mode="wait">
                 {!opened ? (
                     <motion.div
@@ -135,14 +139,8 @@ export default function GiftApp({
                                             1,
                                             0,
                                         ],
-                                        x:
-                                            (Math.random() -
-                                                0.5) *
-                                            280,
-                                        y:
-                                            (Math.random() -
-                                                0.5) *
-                                            400,
+                                        x: Math.cos(index * 2.39996) * (80 + (index % 5) * 15),
+                                        y: Math.sin(index * 2.39996) * (110 + (index % 5) * 20),
                                         scale: [
                                             0,
                                             1,
@@ -150,12 +148,8 @@ export default function GiftApp({
                                         ],
                                     }}
                                     transition={{
-                                        duration:
-                                            1.8 +
-                                            Math.random(),
-                                        delay:
-                                            Math.random() *
-                                            0.4,
+                                        duration: 1.8 + (index % 7) * 0.14,
+                                        delay: (index % 5) * 0.08,
                                         ease: "easeOut",
                                     }}
                                 />
@@ -226,7 +220,7 @@ export default function GiftApp({
 
                             <button
                                 className="gift-close"
-                                onClick={onBack}
+                                onClick={onRestart}
                             >
                                 Back to start
                             </button>

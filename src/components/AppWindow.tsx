@@ -1,7 +1,6 @@
-import { ArrowLeft } from "lucide-react";
 import type { ReactNode } from "react";
 
-import { texts } from "../config/texts";
+import AppNavigation from "./AppNavigation";
 
 interface AppWindowProps {
   title: string;
@@ -18,19 +17,7 @@ export default function AppWindow({
     <section
       className="app-window"
     >
-      <header className="app-window-header">
-        <button
-          className="app-back-button glass"
-          onClick={onBack}
-          aria-label={texts.appWindow.backAriaLabel}
-        >
-          <ArrowLeft size={18} />
-        </button>
-
-        <h2>{title}</h2>
-
-        <div className="app-header-spacer" />
-      </header>
+      <AppNavigation title={title} onBack={onBack} />
 
       <div className="app-window-content">
         {children}

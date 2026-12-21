@@ -1,5 +1,8 @@
 import type { LucideIcon } from "lucide-react";
-import type { MouseEvent } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { MouseEvent, PointerEvent } from "react";
+import { createPortal } from "react-dom";
+import { ExternalLink } from "lucide-react";
 import { motion } from "motion/react";
 
 interface AppIconProps {
@@ -27,12 +30,88 @@ export default function AppIcon({
   badge,
   onClick,
 }: AppIconProps) {
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const timer = useRef<number | undefined>(undefined);
+  const start = useRef<{ x: number; y: number } | null>(null);
+  const suppressClick = useRef(false);
+  const [menu, setMenu] = useState<{ left: number; top: number; host: Element } | null>(null);
+
+  const clearPress = () => {
+    window.clearTimeout(timer.current);
+    start.current = null;
+  };
+
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  useEffect(() => {
+    if (!menu) return;
+    menuButtonRef.current?.focus();
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape" || event.key === "Tab") {
+        event.preventDefault();
+        setMenu(null);
+        suppressClick.current = false;
+        buttonRef.current?.focus();
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [menu]);
+
+  const openMenu = () => {
+    const button = buttonRef.current;
+    const host = button?.closest(".phone-interface");
+    if (!button || !host) return;
+    const icon = button.querySelector(".app-icon")?.getBoundingClientRect() ?? button.getBoundingClientRect();
+    const bounds = host.getBoundingClientRect();
+    const width = Math.min(210, bounds.width - 24);
+    setMenu({
+      host,
+      left: Math.max(12, Math.min(icon.left - bounds.left, bounds.width - width - 12)),
+      top: Math.max(12, icon.bottom - bounds.top + 68 <= bounds.height
+        ? icon.bottom - bounds.top + 8 : icon.top - bounds.top - 64),
+    });
+    suppressClick.current = true;
+  };
+
+  const beginPress = (event: PointerEvent<HTMLButtonElement>) => {
+    if (event.button !== 0) return;
+    clearPress();
+    suppressClick.current = false;
+    start.current = { x: event.clientX, y: event.clientY };
+    const touch = event.pointerType === "touch";
+    timer.current = window.setTimeout(() => {
+      openMenu();
+      if (touch && "vibrate" in navigator) navigator.vibrate(10);
+    }, 500);
+  };
+
   return (
+    <>
     <motion.button
+      ref={buttonRef}
       className="app-icon-wrapper"
-      whileTap={{ scale: 0.86 }}
-      onClick={onClick}
+      whileTap={{ scale: 0.93 }}
+      onPointerDown={beginPress}
+      onPointerUp={clearPress}
+      onPointerCancel={clearPress}
+      onPointerLeave={clearPress}
+      onPointerMove={(event) => {
+        if (start.current && Math.hypot(event.clientX - start.current.x, event.clientY - start.current.y) > 10) clearPress();
+      }}
+      onContextMenu={(event) => { event.preventDefault(); clearPress(); openMenu(); }}
+      onKeyDown={(event) => {
+        if (event.key === "ContextMenu" || (event.shiftKey && event.key === "F10")) {
+          event.preventDefault();
+          openMenu();
+        }
+      }}
+      onClick={(event) => {
+        if (suppressClick.current) { suppressClick.current = false; event.preventDefault(); return; }
+        onClick(event);
+      }}
       aria-label={name || appId}
+      aria-haspopup="menu"
     >
       <div
         className={`app-icon${iconFiles[appId] ? " app-icon-image" : ""}${["music", "notes", "memories"].includes(appId) ? " app-icon-enlarged" : ""}`}
@@ -55,5 +134,21 @@ export default function AppIcon({
 
       <span>{name}</span>
     </motion.button>
+    {menu && createPortal(
+      <div className="icon-menu-backdrop" onClick={() => { setMenu(null); suppressClick.current = false; buttonRef.current?.focus(); }}>
+        <motion.div className="icon-context-menu" role="menu" aria-label={`${name} actions`}
+          style={{ left: menu.left, top: menu.top }}
+          initial={{ opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.16 }}
+          onClick={(event) => event.stopPropagation()}>
+          <button ref={menuButtonRef} role="menuitem" onClick={() => {
+            setMenu(null);
+            suppressClick.current = false;
+            buttonRef.current?.click();
+          }}><ExternalLink size={17} /> Open {name}</button>
+        </motion.div>
+      </div>, menu.host
+    )}
+    </>
   );
 }
