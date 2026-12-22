@@ -1,4 +1,126 @@
 /* Home screen widgets */
+.vinyl-widget {
+  grid-column: 3 / span 2;
+  grid-row: 2;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  min-width: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 8px;
+  border: 1px solid rgb(255 255 255 / 25%);
+  border-radius: 22%;
+  corner-shape: superellipse(1.4);
+  color: #fff;
+  background: radial-gradient(ellipse at 25% 0%, #84648c, transparent 65%),
+    linear-gradient(145deg, #47354f, #211c33 75%);
+  box-shadow: 0 4px 14px rgb(20 15 55 / 24%), inset 0 1px 0 rgb(255 255 255 / 16%);
+}
+
+.vinyl-open {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  display: grid;
+  place-items: center;
+  background: transparent;
+}
+
+.vinyl-disc {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 92%;
+  max-height: 100%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid #111019;
+  background: conic-gradient(from 25deg, #25232d, #575260 12%, #1a1922 25%, #292633 45%, #55505b 58%, #17161e 72%, #302c38 90%, #25232d);
+  box-shadow: 0 3px 7px rgb(0 0 0 / 45%);
+  animation: vinyl-spin 5s linear infinite;
+  animation-play-state: paused;
+}
+.vinyl-disc::before {
+  content: "";
+  position: absolute;
+  inset: 5%;
+  border-radius: 50%;
+  background: repeating-radial-gradient(circle, transparent 0 2px, rgb(255 255 255 / 13%) 3px, transparent 4px 5px);
+}
+.vinyl-playing .vinyl-disc { animation-play-state: running; }
+.vinyl-label {
+  position: relative;
+  display: block;
+  width: 34%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 2px solid #bd8298;
+  border-radius: 50%;
+  background: #d789a4;
+}
+.vinyl-label img { width: 100%; height: 100%; object-fit: cover; }
+.vinyl-arm {
+  position: absolute;
+  top: 13%;
+  right: 12%;
+  width: 3px;
+  height: 40%;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #9d8d9d, #eee1ec, #8d798a);
+  transform: rotate(15deg);
+  transform-origin: top center;
+  box-shadow: 1px 1px 3px rgb(0 0 0 / 50%);
+}
+.vinyl-arm::before, .vinyl-arm::after {
+  content: "";
+  position: absolute;
+  background: #b8a8b5;
+  border-radius: 3px;
+}
+.vinyl-arm::before { width: 8px; height: 8px; top: -3px; left: -2px; border-radius: 50%; }
+.vinyl-arm::after { width: 6px; height: 9px; bottom: -3px; left: -2px; }
+.vinyl-heading {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 10px;
+  font-weight: 600;
+  color: #f4dfef;
+}
+.vinyl-bottom { display: flex; align-items: center; gap: 4px; }
+.vinyl-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 600;
+}
+.vinyl-toggle {
+  display: grid;
+  place-items: center;
+  flex: 0 0 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 17%);
+  color: #fff;
+}
+.vinyl-progress { height: 2px; margin-top: 4px; background: rgb(255 255 255 / 18%); border-radius: 4px; overflow: hidden; }
+.vinyl-progress span { display: block; height: 100%; background: #f4a7c8; }
+.vinyl-error { font-size: 9px; color: #ffd7e2; }
+@keyframes vinyl-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .vinyl-disc { animation: none; }
+}
+
 .launcher-widgets .widget {
   overflow: hidden;
   border: 1px solid rgb(255 255 255 / 18%);
@@ -22,6 +144,16 @@
   display: block;
   width: 100%;
   height: 100%;
+}
+
+.launcher-widgets .widget-clock {
+  position: relative;
+}
+.launcher-widgets .widget-clock-face {
+  position: absolute;
+  inset: 6%;
+  width: 88%;
+  height: 88%;
 }
 
 .launcher-widgets .widget-photo {

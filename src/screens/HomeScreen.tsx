@@ -13,12 +13,15 @@ import AppIcon from "../components/AppIcon";
 
 import ClockWidget from "../components/widgets/ClockWidget";
 import PhotoWidget from "../components/widgets/PhotoWidget";
+import VinylWidget from "../components/widgets/VinylWidget";
+import type { MusicPlayer } from "../hooks/useMusicPlayer";
 
 import { texts } from "../config/texts";
 
 interface HomeScreenProps {
   onOpenApp: (appId: string, rect?: DOMRect, photoId?: number) => void;
   active: boolean;
+  player: MusicPlayer;
 }
 
 const launcherApps = [
@@ -70,6 +73,7 @@ const launcherApps = [
 export default function HomeScreen({
   onOpenApp,
   active,
+  player,
 }: HomeScreenProps) {
   return (
     <motion.section
@@ -109,6 +113,7 @@ export default function HomeScreen({
               onClick={(event) => onOpenApp(app.id, event.currentTarget.querySelector(".app-icon")?.getBoundingClientRect())}
             />
           ))}
+          <VinylWidget player={player} onOpenMusic={() => onOpenApp("music")} />
         </div>
       </div>
       <Dock onOpenApp={onOpenApp} />

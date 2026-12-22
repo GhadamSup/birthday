@@ -15,6 +15,7 @@ import MusicApp from "./apps/MusicApp";
 import MomentsApp from "./apps/MomentsApp";
 import LetterApp from "./apps/LetterApp";
 import GiftApp from "./apps/GiftApp";
+import { useMusicPlayer } from "./hooks/useMusicPlayer";
 
 type Screen =
   | {
@@ -38,6 +39,7 @@ export default function App() {
   const closeControlCenter = useCallback(() => setCcOpen(false), []);
   const [brightness, setBrightness] = useState(100);
   const [volume, setVolume] = useState(50);
+  const player = useMusicPlayer(volume);
   const [focus, setFocus] = useState(false);
   const [selectedPhotoId, setSelectedPhotoId] = useState<number | undefined>();
   const [origin, setOrigin] = useState({ x: 0, y: 0, scaleX: 0.16, scaleY: 0.16 });
@@ -65,6 +67,7 @@ export default function App() {
 
   return (
     <AppShell>
+      {player.audio}
       {screen.type !== "lock" && (
         <button className="cc-trigger" aria-label="Open Control Center"
           disabled={ccOpen}
@@ -111,6 +114,7 @@ export default function App() {
         {screen.type !== "lock" && (
           <HomeScreen
             key="home"
+            player={player}
             onOpenApp={openApp}
             active={screen.type === "home" && !ccOpen}
           />
@@ -155,7 +159,7 @@ export default function App() {
           screen.appId === "music" && (
             <MusicApp
               key="music"
-              volume={volume}
+              player={player}
               onBack={goHome}
               onContinue={() => {
                 openApp("moments");

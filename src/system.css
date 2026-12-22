@@ -1,4 +1,79 @@
 /* Lock screen and system controls */
+.dynamic-island {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  background: #08080a;
+  color: white;
+  overflow: hidden;
+  touch-action: manipulation;
+  transition: width 420ms cubic-bezier(.22, 1, .36, 1),
+    height 420ms cubic-bezier(.22, 1, .36, 1),
+    border-radius 420ms cubic-bezier(.22, 1, .36, 1);
+}
+
+.dynamic-island:focus-visible {
+  outline: 2px solid #ff9db9;
+  outline-offset: 3px;
+}
+
+.dynamic-island.island-step-1 { width: 116px; }
+.dynamic-island.island-step-2 { width: 128px; }
+.dynamic-island.island-step-3 {
+  width: min(270px, calc(100% - 32px));
+  height: 78px;
+  border-radius: 28px;
+  gap: 12px;
+}
+
+.island-heart {
+  display: inline-flex;
+  color: #ff648e;
+  filter: drop-shadow(0 0 6px rgb(255 77 130 / 65%));
+  animation: island-heart-appear 350ms ease-out both;
+}
+
+.island-step-2 .island-heart { animation: island-heart-pulse 650ms ease-in-out both; }
+.island-message {
+  display: grid;
+  gap: 4px;
+  text-align: left;
+  font-size: 13px;
+  line-height: 1.2;
+  animation: island-heart-appear 350ms ease-out both;
+}
+.island-message > span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: #ff9db9;
+  font-size: 11px;
+  font-weight: 500;
+}
+.island-announcement {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@keyframes island-heart-appear {
+  from { opacity: 0; transform: scale(.75); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes island-heart-pulse {
+  0%, 100% { transform: scale(1); }
+  40% { transform: scale(1.4); }
+  70% { transform: scale(.95); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dynamic-island { transition: none; }
+  .island-heart, .island-message { animation: none !important; }
+}
+
 .lock-screen {
   background: #443b91 url("/launcher-wallpaper.svg") center / cover no-repeat;
   touch-action: none;

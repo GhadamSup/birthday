@@ -113,6 +113,53 @@
 /* Home navigation and app transitions */
 .home-screen { touch-action: manipulation; }
 
+/* Keep the phone canvas fixed on touch-sized screens. App content can still scroll. */
+@media (max-width: 699px), (pointer: coarse) {
+  html, body {
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+
+  .app-shell {
+    position: fixed;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .phone-interface {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    border-radius: 0;
+    overflow: hidden;
+  }
+
+  .home-screen {
+    overflow: hidden;
+    overscroll-behavior: none;
+    touch-action: none;
+  }
+
+  .home-screen .app-icon-wrapper { touch-action: none; }
+
+  .status-bar {
+    top: calc(var(--safe-top) + 8px);
+    height: 32px;
+  }
+
+  .status-bar .dynamic-island { top: 2px; }
+  .lock-content > * { flex-shrink: 0; }
+  .lock-clock { line-height: 1.1; }
+}
+
 .app-launch-surface {
   position: absolute;
   inset: 0;
@@ -283,4 +330,14 @@
   .home-screen .dock .app-icon-wrapper { width: 100%; min-width: 0; }
   .launcher-widgets .widget-photo-overlay { padding: 6px; }
   .widget-photo-label, .widget-photo-caption { font-size: 10px; }
+}
+
+@media (max-width: 699px) and (max-height: 600px) {
+  .launcher-content {
+    width: min(100%, 300px, calc((100dvh - 130px) * .72));
+  }
+  .home-screen { padding-top: calc(36px + var(--safe-top)); }
+  .launcher-app-grid { margin-top: 10px; row-gap: 8px; }
+  .launcher-widgets { row-gap: 8px; }
+  .home-screen .dock { bottom: calc(12px + var(--safe-bottom)); }
 }
