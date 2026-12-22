@@ -340,7 +340,7 @@ body,
 .gift-app > .gift-large-title {
   margin: 0 0 24px;
   color: #fff;
-  font-family: "SF Pro Display Test", "Vazirmatn", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: "SF Pro Display Test", "Noto Sans Arabic", Tahoma, -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: clamp(44px, 12vw, 56px);
   line-height: 1.08;
   font-weight: 700;

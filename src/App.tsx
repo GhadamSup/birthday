@@ -12,7 +12,7 @@ import HomeScreen from "./screens/HomeScreen";
 import MessagesApp from "./apps/MessagesApp";
 import GalleryApp from "./apps/GalleryApp";
 import MusicApp from "./apps/MusicApp";
-import MomentsApp from "./apps/MomentsApp";
+import CalendarApp from "./apps/CalendarApp";
 import LetterApp from "./apps/LetterApp";
 import GiftApp from "./apps/GiftApp";
 import { useMusicPlayer } from "./hooks/useMusicPlayer";
@@ -21,7 +21,14 @@ import AppTransitionSurface from "./components/AppTransitionSurface";
 import AppWindow from "./components/AppWindow";
 import { mockApps } from "./config/mockApps";
 import SettingsApp from "./apps/SettingsApp";
+import AppStoreApp from "./apps/AppStoreApp";
+import MapsApp from "./apps/MapsApp";
+import TVApp from "./apps/TVApp";
+import StoreAppExperience from "./apps/StoreAppExperience";
+import { storeApps } from "./config/storeApps";
+import { useInstalledApps } from "./hooks/useInstalledApps";
 import { useLauncherSettings } from "./hooks/useLauncherSettings";
+import AppManagementDialog, { type AppManagement } from "./components/AppManagementDialog";
 
 type Screen =
   | {
@@ -44,6 +51,15 @@ export default function App() {
   const controlStart = useRef<number | null>(null);
   const closeControlCenter = useCallback(() => setCcOpen(false), []);
   const launcher = useLauncherSettings();
+  const store = useInstalledApps();
+  const hiddenApps = launcher.settings.hiddenApps.filter((id) => store.installed.includes(id));
+  const [appManagement, setAppManagement] = useState<AppManagement | null>(null);
+  const closeAppManagement = useCallback(() => setAppManagement(null), []);
+  const hideApp = (id: string) => {
+    if (store.installed.includes(id) && !hiddenApps.includes(id)) launcher.update("hiddenApps", [...hiddenApps, id]);
+  };
+  const restoreApp = (id: string) => launcher.update("hiddenApps", launcher.settings.hiddenApps.filter((app) => app !== id));
+  const deleteApp = (id: string) => { store.uninstall(id); restoreApp(id); };
   const { brightness, volume, focus } = launcher.settings;
   const setBrightness = (value: number) => launcher.update("brightness", value);
   const setVolume = (value: number) => launcher.update("volume", value);
@@ -53,7 +69,9 @@ export default function App() {
   const systemReducedMotion = useReducedMotion();
   const reduceMotion = launcher.settings.reduceMotion || systemReducedMotion;
   const [navigation, setNavigation] = useState<Omit<NavigationMotion, "reduced">>({ mode: "launch", origin: defaultOrigin });
-  const mockApp = screen.type === "app" ? mockApps.find((app) => app.id === screen.appId && app.id !== "settings") : undefined;
+  const mockApp = screen.type === "app" ? mockApps.find((app) => app.id === screen.appId && app.id !== "settings" && app.id !== "app-store" && app.id !== "maps" && app.id !== "tv") : undefined;
+  const installedApp = screen.type === "app"
+    ? storeApps.find((app) => app.id === screen.appId && store.installed.includes(app.id)) : undefined;
 
   const iconOrigin = (rect?: DOMRect) => {
     const phone = document.querySelector(".phone-interface")?.getBoundingClientRect();
@@ -141,6 +159,10 @@ export default function App() {
           <HomeScreen
             key="home"
             player={player}
+            installedApps={store.installed}
+            hiddenApps={hiddenApps}
+            onRemoveApp={(id) => setAppManagement({ type: "remove", id })}
+            onManageHidden={() => setAppManagement({ type: "hidden" })}
             onOpenApp={openApp}
             active={screen.type === "home" && !ccOpen}
           />
@@ -191,9 +213,8 @@ export default function App() {
         {screen.type === "app" &&
           (screen.appId === "moments" ||
             screen.appId === "memories") && (
-            <MomentsApp
-              key="moments"
-              onBack={goHome}
+            <CalendarApp
+              key="calendar"
               onContinue={() => {
                 openApp("letter");
               }}
@@ -232,9 +253,18 @@ export default function App() {
           <SettingsApp launcher={launcher} brightness={brightness} onBrightness={setBrightness}
             volume={volume} onVolume={setVolume} focus={focus} onFocus={setFocus} />
         )}
+        {screen.type === "app" && screen.appId === "app-store" &&
+          <AppStoreApp installed={store.installed} onInstall={store.install} onOpenApp={openApp} />}
+        {screen.type === "app" && screen.appId === "maps" && <MapsApp />}
+        {screen.type === "app" && screen.appId === "tv" && <TVApp onBack={goHome} />}
+        {installedApp && <StoreAppExperience key={installedApp.id} app={installedApp} onBack={goHome} />}
           </AppTransitionSurface>
         )}
       </AnimatePresence>
+
+      {appManagement && <AppManagementDialog mode={appManagement} hidden={hiddenApps}
+        installed={store.installed} onClose={closeAppManagement} onHide={hideApp}
+        onDelete={deleteApp} onRestore={restoreApp} />}
 
       <HomeIndicator onHome={screen.type === "app" && !ccOpen ? goHome : undefined} />
     </AppShell>

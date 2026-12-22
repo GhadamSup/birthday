@@ -5,6 +5,8 @@ import {
   Volume2, Wifi, type LucideIcon,
 } from "lucide-react";
 import type { Appearance, useLauncherSettings } from "../hooks/useLauncherSettings";
+import { BIRTHDAY_CODE } from "../config/spaceCode";
+import ClueProgress from "../components/ClueProgress";
 
 type Page = "root" | "general" | "about" | "software" | "appearance" | "home" | "sounds" | "focus" |
   "accessibility" | "wifi" | "bluetooth" | "cellular";
@@ -177,9 +179,10 @@ export default function SettingsApp({ launcher, brightness, onBrightness, volume
           </button>
         </div>
         {versionTaps >= 4 && versionTaps < 7 && <p className="settings-note" role="status">{7 - versionTaps} taps remaining</p>}
+        {versionTaps >= 7 && !surprise && <ClueProgress />}
         {versionTaps >= 7 && !surprise && <form className="settings-secret-form" onSubmit={(event) => {
           event.preventDefault();
-          if (secretCode === "1225") { setSurprise(true); setCodeError(false); }
+          if (secretCode === BIRTHDAY_CODE) { setSurprise(true); setCodeError(false); }
           else { setCodeError(true); setSecretCode(""); }
         }}>
           <label htmlFor="birthday-code">Enter the 4-digit code</label>

@@ -13,7 +13,7 @@ export const texts = {
       photos: "Photos",
       music: "Music",
       notes: "Notes",
-      memories: "Memories",
+      memories: "Calendar",
       gift: "Gift",
     },
   },

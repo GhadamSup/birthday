@@ -7,6 +7,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
+import { useRef, useState } from "react";
 
 import Dock from "../components/Dock";
 import AppIcon from "../components/AppIcon";
@@ -18,11 +19,16 @@ import type { MusicPlayer } from "../hooks/useMusicPlayer";
 
 import { texts } from "../config/texts";
 import { mockApps } from "../config/mockApps";
+import { storeApps } from "../config/storeApps";
 
 interface HomeScreenProps {
   onOpenApp: (appId: string, rect?: DOMRect, photoId?: number) => void;
   active: boolean;
   player: MusicPlayer;
+  installedApps: string[];
+  hiddenApps: string[];
+  onRemoveApp: (id: string) => void;
+  onManageHidden: () => void;
 }
 
 const launcherApps = [
@@ -85,13 +91,58 @@ export default function HomeScreen({
   onOpenApp,
   active,
   player,
+  installedApps,
+  hiddenApps,
+  onRemoveApp,
+  onManageHidden,
 }: HomeScreenProps) {
   const reducedMotion = useReducedMotion();
+  const [page, setPage] = useState(0);
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
+  const ignoreClickUntil = useRef(0);
+  const downloads = installedApps.filter((id) => !hiddenApps.includes(id)).flatMap((id) => {
+    const app = storeApps.find((item) => item.id === id);
+    return app ? [app] : [];
+  });
+  const pageCount = 1 + Math.ceil(Math.max(0, downloads.length - 2) / 24);
+  const visiblePage = Math.min(page, pageCount - 1);
+  const changePage = (next: number) => setPage(Math.max(0, Math.min(pageCount - 1, next)));
+  const renderDownloaded = (app: (typeof downloads)[number], row: number, col: number) =>
+    <div className="launcher-layout-app" key={app.id} style={{ gridRow: row, gridColumn: col }}>
+      <AppIcon appId={app.id} name={app.name} icon={app.icon}
+        gradient={`linear-gradient(145deg, ${app.colors[0]}, ${app.colors[1]})`}
+        onRemove={() => onRemoveApp(app.id)}
+        onClick={(event) => onOpenApp(app.id, event.currentTarget.querySelector(".app-icon")?.getBoundingClientRect())} />
+    </div>;
   return (
     <motion.section
-      className="home-screen"
+      className={`home-screen ${pageCount > 1 ? "has-pages" : ""}`}
       inert={!active}
       aria-hidden={!active || undefined}
+      onTouchStart={(event) => {
+        touchStart.current = { x: event.touches[0].clientX, y: event.touches[0].clientY };
+      }}
+      onTouchEnd={(event) => {
+        const start = touchStart.current;
+        if (!start) return;
+        const dx = event.changedTouches[0].clientX - start.x;
+        const dy = event.changedTouches[0].clientY - start.y;
+        if (pageCount > 1 && Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+          changePage(visiblePage + (dx < 0 ? 1 : -1));
+          ignoreClickUntil.current = Date.now() + 300;
+        }
+        touchStart.current = null;
+      }}
+      onTouchCancel={() => { touchStart.current = null; }}
+      onClickCapture={(event) => {
+        if (Date.now() < ignoreClickUntil.current) { event.preventDefault(); event.stopPropagation(); }
+      }}
+      onKeyDown={(event) => {
+        if (pageCount > 1 && (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
+          event.preventDefault();
+          changePage(visiblePage + (event.key === "ArrowRight" ? 1 : -1));
+        }
+      }}
       initial={reducedMotion ? { opacity: 0 } : {
         opacity: 0,
         y: 30,
@@ -107,13 +158,13 @@ export default function HomeScreen({
         ease: [0.16, 1, 0.3, 1],
       }}
     >
-      <div className="launcher-content launcher-layout launcher-widgets">
+      {visiblePage === 0 ? <div className="launcher-content launcher-layout launcher-widgets">
         <div className="launcher-layout-widget layout-clock"><ClockWidget /></div>
         <div className="launcher-layout-widget layout-gallery"><PhotoWidget onOpenApp={onOpenApp} /></div>
         <div className="launcher-layout-widget layout-vinyl">
           <VinylWidget player={player} onOpenMusic={() => onOpenApp("music")} />
         </div>
-        {appPositions.map(({ app: index, row, col }) => {
+        {appPositions.filter(({ app: index }) => !hiddenApps.includes(launcherApps[index].id)).map(({ app: index, row, col }) => {
           const app = launcherApps[index];
           return (
             <div className="launcher-layout-app" key={`${row}-${col}`} style={{ gridRow: row, gridColumn: col }}>
@@ -128,7 +179,17 @@ export default function HomeScreen({
             </div>
           );
         })}
-      </div>
+        {downloads.slice(0, 2).map((app, index) => renderDownloaded(app, 6, index + 3))}
+      </div> : <div className="launcher-content launcher-layout launcher-widgets">
+        {downloads.slice(2 + (visiblePage - 1) * 24, 2 + visiblePage * 24)
+          .map((app, index) => renderDownloaded(app, Math.floor(index / 4) + 1, index % 4 + 1))}
+      </div>}
+      {pageCount > 1 && <nav className="home-pages" aria-label="Home Screen pages">
+        {Array.from({ length: pageCount }, (_, index) => <button key={index}
+          aria-label={`Page ${index + 1}`} aria-current={visiblePage === index ? "page" : undefined}
+          onClick={() => changePage(index)}><span /></button>)}
+      </nav>}
+      {hiddenApps.length > 0 && <button className="home-hidden-apps" onClick={onManageHidden}>Hidden apps</button>}
       <Dock onOpenApp={onOpenApp} />
     </motion.section>
   );

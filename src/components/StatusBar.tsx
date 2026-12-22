@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { BatteryFull, Heart, Pause, Play, Sparkles, Wifi } from "lucide-react";
 import { texts } from "../config/texts";
 import type { MusicPlayer } from "../hooks/useMusicPlayer";
+import { useClues } from "../clueContext";
+import { clueDigit } from "../config/clues";
 
 function formatTime(date: Date) {
   return date.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: false });
@@ -12,6 +14,7 @@ export default function StatusBar({ player, onOpenMusic }: {
   onOpenMusic?: () => void;
 }) {
   const [islandStep, setIslandStep] = useState<0 | 1 | 2 | 3>(0);
+  const { reveal } = useClues();
   const [expanded, setExpanded] = useState(false);
   const [time, setTime] = useState(() => formatTime(new Date()));
   const resetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -55,6 +58,7 @@ export default function StatusBar({ player, onOpenMusic }: {
     taps.current += 1;
     if (taps.current >= 3) {
       taps.current = 0;
+      reveal("island");
       setIslandStep(3);
       resetTimer.current = setTimeout(() => setIslandStep(0), 4500);
       return;
@@ -90,7 +94,7 @@ export default function StatusBar({ player, onOpenMusic }: {
           </section>
         ) : (
         <button type="button" className={`dynamic-island ${musicVisible ? "island-music" : `island-step-${islandStep}`} ${expanded ? "island-music-expanded" : ""}`}
-          aria-label={musicVisible ? "Music activity" : islandStep === 3 ? "Close birthday surprise" : "Dynamic Island"}
+          aria-label={musicVisible ? "Music activity" : islandStep === 3 ? `Clue 1 of 4, digit ${clueDigit("island")}` : "Dynamic Island"}
           aria-expanded={musicVisible ? expanded : undefined} onClick={tapIsland}>
           {musicVisible ? (
             <>
@@ -105,7 +109,7 @@ export default function StatusBar({ player, onOpenMusic }: {
                 <Heart size={islandStep === 3 ? 22 : 15} fill="currentColor" />
               </span>}
               {islandStep === 3 && <span className="island-message" aria-hidden="true">
-                <strong>You found a little secret</strong><span><Sparkles size={12} /> Made with love</span>
+                <strong>Clue 1 of 4 · {clueDigit("island")}</strong><span><Sparkles size={12} /> Made with love</span>
               </span>}
             </>
           )}
@@ -113,7 +117,7 @@ export default function StatusBar({ player, onOpenMusic }: {
         )}
       </div>
       <span className="island-announcement" role="status">
-        {!musicVisible && islandStep === 3 ? "You found a little secret. Made with love." : ""}
+        {!musicVisible && islandStep === 3 ? `Clue 1 of 4. Digit ${clueDigit("island")}.` : ""}
       </span>
       <div className="status-icons">
         <div className="signal-bars" aria-label="Signal strength">

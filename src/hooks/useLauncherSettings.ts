@@ -11,6 +11,7 @@ export interface LauncherSettings {
   brightness: number;
   volume: number;
   focus: boolean;
+  hiddenApps: string[];
   switches: DeviceSwitches;
 }
 
@@ -22,6 +23,7 @@ const defaults: LauncherSettings = {
   brightness: 100,
   volume: 50,
   focus: false,
+  hiddenApps: [],
   switches: { airplane: false, wifi: true, bluetooth: true, cellular: true, rotation: false, flashlight: false },
 };
 const storageKey = "birthday-launcher-settings";

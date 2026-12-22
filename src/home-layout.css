@@ -1,6 +1,100 @@
 .home-screen {
   container-type: size;
 }
+.home-screen.has-pages {
+  padding-bottom: calc(140px + var(--safe-bottom));
+  touch-action: pan-y;
+}
+.home-pages {
+  position: absolute;
+  left: 50%;
+  bottom: calc(105px + var(--safe-bottom));
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1;
+}
+.home-pages button {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  background: transparent;
+}
+.home-pages span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 45%);
+}
+.home-pages [aria-current="page"] span { background: white; }
+.home-hidden-apps {
+  position: absolute;
+  left: 16px;
+  bottom: calc(105px + var(--safe-bottom));
+  z-index: 1;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 35%);
+  color: white;
+  font-size: 11px;
+  font-weight: 600;
+}
+.icon-context-menu .icon-remove-action { color: #ff6961; }
+.app-management-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 150;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgb(0 0 0 / 42%);
+}
+.app-management-dialog {
+  width: min(100%, 340px);
+  max-height: 85%;
+  overflow: auto;
+  padding: 16px;
+  border: 1px solid rgb(255 255 255 / 18%);
+  border-radius: 24px;
+  background: rgb(35 34 44 / 97%);
+  box-shadow: 0 12px 40px rgb(0 0 0 / 28%);
+  color: white;
+}
+.app-management-dialog header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.app-management-dialog h2 { margin: 0; font-size: 21px; letter-spacing: -.03em; }
+.app-management-dialog p { margin: 8px 0 16px; color: rgb(255 255 255 / 70%); font-size: 14px; }
+.app-management-close {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 14%);
+}
+.app-management-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: 6px;
+  padding: 12px;
+  border-radius: 12px;
+  background: rgb(255 255 255 / 10%);
+  color: white;
+  text-align: left;
+  font-size: 15px;
+}
+.app-management-option span { flex: 1; }
+.app-management-option.danger { color: #ff6961; }
+.app-management-dialog button:focus-visible { outline: 2px solid white; outline-offset: 2px; }
+@media (max-height: 480px) {
+  .home-screen.has-pages { padding-bottom: calc(100px + var(--safe-bottom)); }
+  .home-pages { bottom: calc(72px + var(--safe-bottom)); }
+  .home-hidden-apps { bottom: calc(72px + var(--safe-bottom)); }
+}
 
 .launcher-content.launcher-layout {
   --layout-gap: clamp(6px, 1.8cqw, 12px);

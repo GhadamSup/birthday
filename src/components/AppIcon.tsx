@@ -2,9 +2,10 @@ import type { LucideIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { MouseEvent, PointerEvent } from "react";
 import { createPortal } from "react-dom";
-import { ExternalLink } from "lucide-react";
+import { ExternalLink, Trash2 } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import { mockApps } from "../config/mockApps";
+import { storeApps } from "../config/storeApps";
 
 interface AppIconProps {
   appId: string;
@@ -13,10 +14,12 @@ interface AppIconProps {
   gradient: string;
   badge?: number;
   onClick: (event: MouseEvent<HTMLButtonElement>) => void;
+  onRemove?: () => void;
 }
 
 const iconFiles: Record<string, string> = {
   ...Object.fromEntries(mockApps.map((app) => [app.id, app.file])),
+  ...Object.fromEntries(storeApps.flatMap((app) => app.iconFile ? [[app.id, app.iconFile]] : [])),
   messages: "apple messages.png",
   photos: "apple gallery.png",
   music: "apple music.webp",
@@ -31,6 +34,7 @@ export default function AppIcon({
   gradient,
   badge,
   onClick,
+  onRemove,
 }: AppIconProps) {
   const buttonRef = useRef<HTMLButtonElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
@@ -80,8 +84,8 @@ export default function AppIcon({
     setMenu({
       host,
       left: Math.max(12, Math.min(icon.left - bounds.left, bounds.width - width - 12)),
-      top: Math.max(12, icon.bottom - bounds.top + 68 <= bounds.height
-        ? icon.bottom - bounds.top + 8 : icon.top - bounds.top - 64),
+      top: Math.max(12, icon.bottom - bounds.top + (onRemove ? 112 : 68) <= bounds.height
+        ? icon.bottom - bounds.top + 8 : icon.top - bounds.top - (onRemove ? 108 : 64)),
     });
     suppressClick.current = true;
   };
@@ -165,6 +169,11 @@ export default function AppIcon({
             suppressClick.current = false;
             buttonRef.current?.click();
           }}><ExternalLink size={17} /> Open {name}</button>
+          {onRemove && <button role="menuitem" className="icon-remove-action" onClick={() => {
+            setMenu(null);
+            suppressClick.current = false;
+            onRemove();
+          }}><Trash2 size={17} /> Remove App</button>}
         </motion.div>
       </div>, menu.host
     )}

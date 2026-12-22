@@ -1,6 +1,6 @@
 # A Little Birthday
 
-An interactive birthday website styled as an iOS-inspired launcher. Built with React, TypeScript, Vite, and Motion.
+An interactive birthday launcher built with React, TypeScript, Vite, and Motion.
 
 ## Run locally
 
@@ -11,9 +11,7 @@ npm ci
 npm run dev
 ```
 
-Open the address printed by Vite. The site uses the `/birthday/` base path.
-
-## Check the production build
+## Prepare for hosting
 
 ```powershell
 npm run lint
@@ -21,24 +19,27 @@ npm run build
 npm run preview
 ```
 
-The production files are generated in `dist/`.
+The generated `dist/` directory is the complete static site. Upload its **contents** to the directory you want to serve over HTTPS. The build uses relative asset paths and works at the domain root or in a subdirectory. Preview is intended for local verification. Configure your web server to serve `index.html` for the directory URL and to serve the other files normally.
 
-## Personalize the experience
+## Keeping the site private
 
-- Edit messages, captions, the letter, and the signature in `src/config/texts.ts`.
-- Replace gallery images in `public/gallery/`. The filenames are listed in `src/apps/GalleryApp.tsx`.
-- Replace the audio and cover in `public/music/`.
-- Update launcher images in `public/app_icons/` and the mapping in `src/components/AppIcon.tsx`.
-- The wallpaper lives in `public/launcher-wallpaper.svg`. Launcher and app styling lives in the CSS files under `src/`.
+The app is entirely client-side. Put authentication or access control on your web server or hosting provider before serving the site if only invited people should see it. The in-app passcode and easter eggs are part of the experience and can be inspected in the downloaded JavaScript. The search-engine directives request no indexing and do not restrict access.
 
-## Using the launcher
+Maps requests tiles from OpenStreetMap when opened. Review that service's usage policy and privacy implications before hosting. The site includes its images and music in the downloadable files. Confirm permission to publish them and review personal content first.
 
-Swipe up on the lock screen or activate the unlock control with Enter. Select an app to open it. All apps are on one home screen. Hold an icon, right-click it, or press Shift+F10 to open its menu. Use the home indicator to return home. Control Center opens from the top-right status area.
+The supplied SF Pro font files in `public/fonts/` are included in the build. Confirm you have permission to distribute these web fonts before uploading. System fonts provide a fallback for other scripts.
 
-## GitHub Pages
+## Personalize
 
-The workflow in `.github/workflows/deploy.yml` runs on pushes to `main`. It checks linting, builds the site, and publishes `dist/` to GitHub Pages. In the repository settings, set the Pages source to GitHub Actions.
+- Edit messages and captions in `src/config/texts.ts`.
+- Update the birthday in `src/config/birthday.ts` and the puzzle code in `src/config/spaceCode.ts`.
+- Replace images in `public/gallery/`, audio and cover art in `public/music/`, and launcher artwork in `public/app_icons/`.
+- The wallpaper is in `public/img/`.
 
-The default base path in `vite.config.ts` is `/birthday/`. Change it if the hosting path differs. The separate `npm run deploy` script publishes through the `gh-pages` package and requires a compatible Pages configuration. The Actions workflow is the recommended path for this repository.
+## Controls
 
-Before publishing, review the letter, images, and audio for privacy and usage rights. Files in `public/` are included in the published site.
+Swipe up or press Enter to unlock. Select an app to open it. Use the home indicator to return home. Control Center opens from the top-right status area. Hold an installed app icon, right-click it, or press Shift+F10 to manage it.
+
+## Automated checks
+
+GitHub Actions runs lint and the production build on pushes and pull requests. It does not publish the site.
