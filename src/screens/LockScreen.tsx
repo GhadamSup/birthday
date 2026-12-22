@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { ChevronUp, Heart, LockKeyhole } from "lucide-react";
-import { animate, motion, useMotionValue, useReducedMotion, useTransform } from "motion/react";
+import { animate, motion, useIsPresent, useMotionValue, useReducedMotion, useTransform } from "motion/react";
 import { texts } from "../config/texts";
 
 interface LockScreenProps {
@@ -21,6 +21,7 @@ export default function LockScreen({ onUnlock }: LockScreenProps) {
   const moved = useRef(false);
   const dragY = useMotionValue(0);
   const reducedMotion = useReducedMotion();
+  const isPresent = useIsPresent();
   const fade = useTransform(dragY, [-160, -40, 0], [0, 0.7, 1]);
   const scale = useTransform(dragY, [-160, 0], [0.95, 1]);
 
@@ -37,6 +38,8 @@ export default function LockScreen({ onUnlock }: LockScreenProps) {
   return (
     <motion.section
       className="lock-screen"
+      inert={!isPresent}
+      style={{ pointerEvents: isPresent ? "auto" : "none" }}
       aria-label="Lock screen"
       onPointerDown={(event) => {
         if (event.button !== 0 || gesture.current) return;

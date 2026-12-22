@@ -75,7 +75,7 @@
 }
 
 .lock-screen {
-  background: #443b91 url("/launcher-wallpaper.svg") center / cover no-repeat;
+  background: var(--wallpaper-shade), var(--launcher-wallpaper) center / cover no-repeat #160b0d;
   touch-action: none;
   z-index: 20;
 }
@@ -144,7 +144,11 @@
 .cc-trigger {
   background: transparent;
   touch-action: none;
+  width: min(25%, 100px);
 }
+
+/* Keep the island's interactive area above the Control Center gesture zone. */
+.status-bar { z-index: 60; }
 
 .system-control-overlay {
   position: absolute;

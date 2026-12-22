@@ -101,7 +101,8 @@ export default function AppIcon({
     <motion.button
       ref={buttonRef}
       className="app-icon-wrapper"
-      whileTap={{ scale: 0.93 }}
+      data-app-id={appId}
+      whileTap={reduceMotion ? undefined : { scale: 0.93 }}
       onPointerDown={beginPress}
       onPointerUp={clearPress}
       onPointerCancel={clearPress}

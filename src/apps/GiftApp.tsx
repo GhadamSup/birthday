@@ -1,229 +1,74 @@
 import { useState } from "react";
-import { motion, AnimatePresence } from "motion/react";
-import { Sparkles } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { Gift, RotateCcw } from "lucide-react";
 import AppNavigation from "../components/AppNavigation";
-import AppAction from "../components/AppAction";
+import { texts } from "../config/texts";
 
 interface GiftAppProps {
-    onBack: () => void;
-    onRestart: () => void;
+  onBack: () => void;
+  onRestart: () => void;
 }
 
-export default function GiftApp({
-    onBack,
-    onRestart,
-}: GiftAppProps) {
-    const [opened, setOpened] =
-        useState(false);
+function GiftIllustration() {
+  return (
+    <svg viewBox="0 0 220 220" aria-hidden="true" className="gift-illustration">
+      <defs>
+        <linearGradient id="giftBody" x1="0" y1="0" x2="1" y2="1">
+          <stop stopColor="#ff94b6" /><stop offset=".5" stopColor="#e95188" /><stop offset="1" stopColor="#a92361" />
+        </linearGradient>
+        <linearGradient id="giftRibbon" x1="0" y1="0" x2="1" y2="1">
+          <stop stopColor="#fff0c6" /><stop offset=".45" stopColor="#ffd08b" /><stop offset="1" stopColor="#d58a4c" />
+        </linearGradient>
+      </defs>
+      <ellipse cx="110" cy="199" rx="74" ry="9" fill="#000" opacity=".3" />
+      <rect x="39" y="86" width="142" height="106" rx="13" fill="url(#giftBody)" />
+      <path d="M96 86h28v106H96z" fill="url(#giftRibbon)" />
+      <rect x="31" y="72" width="158" height="33" rx="9" fill="url(#giftBody)" />
+      <path d="M96 72h28v33H96z" fill="url(#giftRibbon)" />
+      <path d="M109 73C78 72 61 59 67 44c7-17 34-4 43 25C119 40 146 27 153 44c6 15-11 28-42 29z"
+        fill="none" stroke="url(#giftRibbon)" strokeWidth="12" strokeLinejoin="round" />
+      <circle cx="110" cy="72" r="9" fill="url(#giftRibbon)" />
+    </svg>
+  );
+}
 
-    return (
-        <div className="gift-app">
-            <AppNavigation title="Gift" onBack={onBack} />
-            <AnimatePresence mode="wait">
-                {!opened ? (
-                    <motion.div
-                        key="closed"
-                        className="gift-screen"
-                        initial={{
-                            opacity: 0,
-                        }}
-                        animate={{
-                            opacity: 1,
-                        }}
-                        exit={{
-                            opacity: 0,
-                            scale: 1.05,
-                        }}
-                        transition={{
-                            duration: 0.5,
-                        }}
-                    >
+export default function GiftApp({ onBack, onRestart }: GiftAppProps) {
+  const [opened, setOpened] = useState(false);
+  const reduceMotion = useReducedMotion();
+  const t = texts.gift;
 
-                        <div className="gift-intro">
-                            <motion.div
-                                animate={{
-                                    y: [0, -7, 0],
-                                }}
-                                transition={{
-                                    duration: 3,
-                                    repeat: Infinity,
-                                    ease: "easeInOut",
-                                }}
-                            >
-                                <Sparkles
-                                    size={18}
-                                />
-                            </motion.div>
-
-                            <span>
-                                One last thing
-                            </span>
-
-                            <h1>
-                                Something
-                                <br />
-                                I bought for you.
-                            </h1>
-
-                            <p>
-                                Well... technically it’s not wrapped. You get the idea.
-                            </p>
-                        </div>
-
-                        <motion.button
-                            className="gift-box"
-                            aria-label="Open gift"
-                            onClick={() =>
-                                setOpened(true)
-                            }
-                            whileTap={{
-                                scale: 0.94,
-                            }}
-                            animate={{
-                                y: [0, -8, 0],
-                            }}
-                            transition={{
-                                duration: 3.2,
-                                repeat: Infinity,
-                                ease: "easeInOut",
-                            }}
-                        >
-                            <div className="gift-glow" />
-
-                            <div className="gift-lid">
-                                <div className="gift-ribbon-horizontal" />
-                                <div className="gift-bow">
-                                    <span />
-                                    <span />
-                                </div>
-                            </div>
-
-                            <div className="gift-body">
-                                <div className="gift-ribbon-vertical" />
-                                <div className="gift-ribbon-horizontal" />
-                            </div>
-
-                            <span className="gift-tap">
-                                Tap to open
-                            </span>
-                        </motion.button>
-                    </motion.div>
-                ) : (
-                    <motion.div
-                        key="opened"
-                        className="gift-reveal"
-                        initial={{
-                            opacity: 0,
-                        }}
-                        animate={{
-                            opacity: 1,
-                        }}
-                        transition={{
-                            duration: 0.7,
-                        }}
-                    >
-                        <div className="gift-particles">
-                            {Array.from({
-                                length: 18,
-                            }).map((_, index) => (
-                                <motion.span
-                                    key={index}
-                                    initial={{
-                                        opacity: 0,
-                                        x: 0,
-                                        y: 0,
-                                        scale: 0,
-                                    }}
-                                    animate={{
-                                        opacity: [
-                                            0,
-                                            1,
-                                            0,
-                                        ],
-                                        x: Math.cos(index * 2.39996) * (80 + (index % 5) * 15),
-                                        y: Math.sin(index * 2.39996) * (110 + (index % 5) * 20),
-                                        scale: [
-                                            0,
-                                            1,
-                                            0.4,
-                                        ],
-                                    }}
-                                    transition={{
-                                        duration: 1.8 + (index % 7) * 0.14,
-                                        delay: (index % 5) * 0.08,
-                                        ease: "easeOut",
-                                    }}
-                                />
-                            ))}
-                        </div>
-
-                        <motion.div
-                            className="gift-reveal-content"
-                            initial={{
-                                opacity: 0,
-                                y: 30,
-                                scale: 0.95,
-                            }}
-                            animate={{
-                                opacity: 1,
-                                y: 0,
-                                scale: 1,
-                            }}
-                            transition={{
-                                delay: 0.45,
-                                duration: 0.8,
-                                ease: "easeOut",
-                            }}
-                        >
-                            <motion.div
-                                className="gift-reveal-icon"
-                                animate={{
-                                    rotate: [
-                                        0,
-                                        -8,
-                                        8,
-                                        -4,
-                                        4,
-                                        0,
-                                    ],
-                                }}
-                                transition={{
-                                    delay: 0.8,
-                                    duration: 0.8,
-                                }}
-                            >
-                                🎁
-                            </motion.div>
-
-                            <span>
-                                Happy birthday
-                            </span>
-
-                            <h1>
-                                This one
-                                <br />
-                                Is yours.
-                            </h1>
-
-                            <p>
-                                I hope this little corner of the internet made you smile.
-                            </p>
-
-                            <p>
-                                You deserve a really, really good year.
-                            </p>
-
-                            <div className="gift-final">
-                                <span>
-                                    Happy birthday ❤️
-                                </span>
-                            </div>
-
-                            <AppAction className="gift-close" onClick={onRestart} restart>Back to start</AppAction>
-                        </motion.div>
-                    </motion.div>
-                )}
-            </AnimatePresence>
-        </div>
-    );
+  return (
+    <section className="gift-app gift-presentation">
+      <AppNavigation title="Gift" onBack={onBack} compact={false} />
+      <h1 className="gift-presentation-title">Gift</h1>
+      <AnimatePresence mode="wait">
+        {!opened ? (
+          <motion.div key="gift-closed" className="gift-presentation-content"
+            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+            transition={{ duration: reduceMotion ? .01 : .25 }}>
+            <button className="gift-illustration-button" onClick={() => setOpened(true)} aria-label={t.openAriaLabel}>
+              <GiftIllustration />
+            </button>
+            <div className="gift-presentation-copy">
+              <span>{t.kicker}</span>
+              <h2>{t.titleLine1} {t.titleLine2}</h2>
+              <p>{t.description}</p>
+            </div>
+            <button className="gift-open-action" onClick={() => setOpened(true)}>{t.tapToOpen}</button>
+          </motion.div>
+        ) : (
+          <motion.div key="gift-opened" className="gift-reveal-sheet"
+            initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 32, scale: .98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ duration: reduceMotion ? .01 : .4, ease: [.22, 1, .36, 1] }}>
+            <div className="gift-reveal-symbol"><Gift size={32} strokeWidth={1.7} /></div>
+            <span>{t.revealKicker}</span>
+            <h2>{t.revealLine1} {t.revealLine2}</h2>
+            <p>{t.revealText1} {t.revealText2}</p>
+            <strong>{t.finalText}</strong>
+            <button className="gift-open-action" onClick={onRestart}><RotateCcw size={17} /> {t.backToStart}</button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </section>
+  );
 }

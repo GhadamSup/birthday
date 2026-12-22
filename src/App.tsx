@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, useReducedMotion } from "motion/react";
 
 import AppShell from "./components/AppShell";
 import StatusBar from "./components/StatusBar";
@@ -16,6 +16,8 @@ import MomentsApp from "./apps/MomentsApp";
 import LetterApp from "./apps/LetterApp";
 import GiftApp from "./apps/GiftApp";
 import { useMusicPlayer } from "./hooks/useMusicPlayer";
+import { defaultOrigin, type NavigationMotion } from "./navigationMotion";
+import AppTransitionSurface from "./components/AppTransitionSurface";
 
 type Screen =
   | {
@@ -42,9 +44,24 @@ export default function App() {
   const player = useMusicPlayer(volume);
   const [focus, setFocus] = useState(false);
   const [selectedPhotoId, setSelectedPhotoId] = useState<number | undefined>();
-  const [origin, setOrigin] = useState({ x: 0, y: 0, scaleX: 0.16, scaleY: 0.16 });
   const reduceMotion = useReducedMotion();
+  const [navigation, setNavigation] = useState<Omit<NavigationMotion, "reduced">>({ mode: "launch", origin: defaultOrigin });
+
+  const iconOrigin = (rect?: DOMRect) => {
+    const phone = document.querySelector(".phone-interface")?.getBoundingClientRect();
+    return rect && phone && phone.width && phone.height ? {
+      x: rect.left + rect.width / 2 - (phone.left + phone.width / 2),
+      y: rect.top + rect.height / 2 - (phone.top + phone.height / 2),
+      scaleX: rect.width / phone.width,
+      scaleY: rect.height / phone.height,
+    } : defaultOrigin;
+  };
+
   const goHome = () => {
+    if (screen.type === "app") {
+      const icon = document.querySelector(`[data-app-id="${CSS.escape(screen.appId)}"] .app-icon`);
+      setNavigation({ mode: "home", origin: navigation.mode === "launch" ? navigation.origin : iconOrigin(icon?.getBoundingClientRect()) });
+    }
     setScreen({
       type: "home",
     });
@@ -52,13 +69,7 @@ export default function App() {
 
   const openApp = (appId: string, rect?: DOMRect, photoId?: number) => {
     setSelectedPhotoId(photoId);
-    const phone = document.querySelector(".phone-interface")?.getBoundingClientRect();
-    setOrigin(rect && phone ? {
-      x: rect.left + rect.width / 2 - (phone.left + phone.width / 2),
-      y: rect.top + rect.height / 2 - (phone.top + phone.height / 2),
-      scaleX: rect.width / phone.width,
-      scaleY: rect.height / phone.height,
-    } : { x: 0, y: 0, scaleX: 0.16, scaleY: 0.16 });
+    setNavigation({ mode: screen.type === "app" ? "switch" : "launch", origin: iconOrigin(rect) });
     setScreen({
       type: "app",
       appId,
@@ -83,7 +94,9 @@ export default function App() {
           onPointerCancel={() => { controlStart.current = null; }} />
       )}
 
-      <StatusBar />
+      <StatusBar player={player} onOpenMusic={screen.type === "lock" ? undefined : () => {
+        if (screen.type !== "app" || screen.appId !== "music") openApp("music");
+      }} />
 
       <ControlCenter
         isOpen={ccOpen}
@@ -99,7 +112,7 @@ export default function App() {
       <div className={`system-shade ${focus ? "system-focus-active" : ""}`}
         style={{ opacity: (100 - brightness) / 100 * 0.8 }} aria-hidden="true" />
 
-      <AnimatePresence>
+      <AnimatePresence custom={{ ...navigation, reduced: Boolean(reduceMotion) }}>
         {screen.type === "lock" && (
           <LockScreen
             key="lock"
@@ -121,15 +134,10 @@ export default function App() {
         )}
 
         {screen.type === "app" && (
-          <motion.div
+          <AppTransitionSurface
             key={screen.appId}
-            className="app-launch-surface"
-            inert={ccOpen}
-            aria-hidden={ccOpen || undefined}
-            initial={reduceMotion ? { opacity: 0 } : { opacity: 0.8, ...origin, borderRadius: 60 }}
-            animate={{ opacity: 1, x: 0, y: 0, scaleX: 1, scaleY: 1, borderRadius: 0 }}
-            exit={reduceMotion ? { opacity: 0 } : { opacity: 0, ...origin, borderRadius: 60 }}
-            transition={{ duration: reduceMotion ? 0.12 : 0.38, ease: [0.22, 1, 0.36, 1] }}
+            navigation={{ ...navigation, reduced: Boolean(reduceMotion) }}
+            blocked={ccOpen}
           >
         {screen.type === "app" &&
           screen.appId === "messages" && (
@@ -197,11 +205,12 @@ export default function App() {
               key="gift"
               onBack={goHome}
               onRestart={() => {
+                setNavigation({ mode: "reset", origin: defaultOrigin });
                 setScreen({ type: "lock" });
               }}
             />
           )}
-          </motion.div>
+          </AppTransitionSurface>
         )}
       </AnimatePresence>
 

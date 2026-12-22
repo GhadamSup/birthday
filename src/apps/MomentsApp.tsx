@@ -1,9 +1,9 @@
-import { motion } from "motion/react";
-import { Sparkles } from "lucide-react";
-
+import { useEffect, useRef, useState } from "react";
+import { ChevronLeft, ChevronRight, Clock, Heart, MessageCircle, Sparkles, X } from "lucide-react";
+import { AnimatePresence } from "motion/react";
 import AppWindow from "../components/AppWindow";
 import AppAction from "../components/AppAction";
-
+import PresenceDialog from "../components/PresenceDialog";
 import { texts } from "../config/texts";
 
 interface MomentsAppProps {
@@ -11,137 +11,87 @@ interface MomentsAppProps {
   onContinue: () => void;
 }
 
-interface Moment {
-  id: number;
-  date: string;
-  title: string;
-  text: string;
-}
+const icons = [MessageCircle, Clock, Heart, Sparkles];
+const moments = texts.moments.items;
 
-const moments: Moment[] = texts.moments.items.map(
-  (item, i) => ({
-    id: i + 1,
-    ...item,
-  }),
-);
+export default function MomentsApp({ onBack, onContinue }: MomentsAppProps) {
+  const [selected, setSelected] = useState<number | null>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const returnRef = useRef<HTMLButtonElement | null>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const isOpen = selected !== null;
 
-export default function MomentsApp({
-  onBack,
-  onContinue,
-}: MomentsAppProps) {
+  useEffect(() => {
+    if (!isOpen) return;
+    closeRef.current?.focus({ preventScroll: true });
+    const handleKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setSelected(null);
+      if (event.key === "ArrowLeft") setSelected((n) => n === null ? n : (n + moments.length - 1) % moments.length);
+      if (event.key === "ArrowRight") setSelected((n) => n === null ? n : (n + 1) % moments.length);
+      if (event.key === "Tab") {
+        const buttons = dialogRef.current?.querySelectorAll<HTMLButtonElement>("button");
+        if (!buttons?.length) return;
+        const first = buttons[0], last = buttons[buttons.length - 1];
+        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+      }
+    };
+    document.addEventListener("keydown", handleKey);
+    return () => {
+      document.removeEventListener("keydown", handleKey);
+      returnRef.current?.focus({ preventScroll: true });
+    };
+  }, [isOpen]);
+
+  const move = (direction: number) => setSelected((n) => n === null ? n : (n + direction + moments.length) % moments.length);
+  const SelectedIcon = selected === null ? Sparkles : icons[selected % icons.length];
+
   return (
-    <AppWindow
-      title="Moments"
-      onBack={onBack}
-    >
-      <div className="moments-app">
-        <motion.div
-          className="moments-intro"
-          initial={{
-            opacity: 0,
-            y: 15,
-          }}
-          animate={{
-            opacity: 1,
-            y: 0,
-          }}
-        >
-          <div className="moments-icon">
-            <Sparkles size={20} />
-          </div>
-
-          <span>
-            {texts.moments.kicker}
-          </span>
-
-          <h1>
-            {texts.moments.titleLine1}
-            <br />
-            {texts.moments.titleLine2}
-          </h1>
-
-          <p>
-            {texts.moments.description}
-          </p>
-        </motion.div>
-
-        <div className="moments-timeline">
-          <div className="moments-line" />
-
-          {moments.map((moment) => (
-            <motion.div
-              key={moment.id}
-              className="moment"
-              initial={{
-                opacity: 0,
-                y: 35,
-              }}
-              whileInView={{
-                opacity: 1,
-                y: 0,
-              }}
-              viewport={{
-                once: true,
-                amount: 0.35,
-              }}
-              transition={{
-                duration: 0.5,
-                delay: 0.05,
-              }}
-            >
-              <div className="moment-node">
-                <span />
+    <AppWindow title="Memories" onBack={onBack} className="memories-window"
+      footer={
+        <AnimatePresence>
+          {selected !== null && (
+            <PresenceDialog ref={dialogRef} className="memory-detail" label={moments[selected].title}>
+              <header className="memory-detail-header">
+                <span>Memory {selected + 1} of {moments.length}</span>
+                <button ref={closeRef} className="photo-glass-button" onClick={() => setSelected(null)} aria-label="Close memory"><X size={20} /></button>
+              </header>
+              <div className={`memory-detail-art memory-art-${selected % 4}`}><SelectedIcon size={56} strokeWidth={1.5} /></div>
+              <div className="memory-detail-text">
+                <span>{moments[selected].date}</span>
+                <h2>{moments[selected].title}</h2>
+                <p>{moments[selected].text}</p>
               </div>
-
-              <div className="moment-content">
-                <span className="moment-date">
-                  {moment.date}
-                </span>
-
-                <h2>
-                  {moment.title}
-                </h2>
-
-                <p>
-                  {moment.text}
-                </p>
-              </div>
-            </motion.div>
-          ))}
+              <footer className="memory-detail-controls">
+                <button className="photo-glass-button" onClick={() => move(-1)} aria-label="Previous memory"><ChevronLeft size={20} /></button>
+                <button className="photo-glass-button" onClick={() => move(1)} aria-label="Next memory"><ChevronRight size={20} /></button>
+              </footer>
+            </PresenceDialog>
+          )}
+        </AnimatePresence>
+      }>
+      <div className="memories-library">
+        <p className="memories-description">{texts.moments.description}</p>
+        <div className="memories-list">
+          {moments.map((moment, index) => {
+            const Icon = icons[index % icons.length];
+            return (
+              <button key={index} className="memory-card" onClick={(event) => {
+                returnRef.current = event.currentTarget;
+                setSelected(index);
+              }}>
+                <span className={`memory-card-art memory-art-${index % 4}`} aria-hidden="true"><Icon size={32} strokeWidth={1.6} /></span>
+                <span className="memory-card-copy"><span>{moment.date}</span><strong>{moment.title}</strong></span>
+                <ChevronRight size={18} aria-hidden="true" />
+              </button>
+            );
+          })}
         </div>
-
-        <motion.div
-          className="moments-ending"
-          initial={{
-            opacity: 0,
-            y: 20,
-          }}
-          whileInView={{
-            opacity: 1,
-            y: 0,
-          }}
-          viewport={{
-            once: true,
-          }}
-        >
-          <div className="moments-ending-line" />
-
-          <Sparkles
-            size={18}
-          />
-
-          <h2>
-            {texts.moments.endingTitleLine1}
-            <br />
-            {texts.moments.endingTitleLine2}
-          </h2>
-
-          <p>
-            {texts.moments.endingText}
-          </p>
-
-          <AppAction className="moments-continue" onClick={onContinue}>{texts.moments.continue}</AppAction>
-        </motion.div>
+        <div className="memories-ending">
+          <h2>{texts.moments.endingTitleLine1} {texts.moments.endingTitleLine2}</h2>
+          <p>{texts.moments.endingText}</p>
+          <AppAction onClick={onContinue}>{texts.moments.continue}</AppAction>
+        </div>
       </div>
     </AppWindow>
   );

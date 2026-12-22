@@ -6,7 +6,7 @@ import {
   NotebookPen,
   Sparkles,
 } from "lucide-react";
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 
 import Dock from "../components/Dock";
 import AppIcon from "../components/AppIcon";
@@ -75,12 +75,13 @@ export default function HomeScreen({
   active,
   player,
 }: HomeScreenProps) {
+  const reducedMotion = useReducedMotion();
   return (
     <motion.section
       className="home-screen"
       inert={!active}
       aria-hidden={!active || undefined}
-      initial={{
+      initial={reducedMotion ? { opacity: 0 } : {
         opacity: 0,
         y: 30,
         scale: 0.96,
@@ -91,7 +92,7 @@ export default function HomeScreen({
         scale: 1,
       }}
       transition={{
-        duration: 0.6,
+        duration: reducedMotion ? 0.12 : 0.45,
         ease: [0.16, 1, 0.3, 1],
       }}
     >

@@ -1,0 +1,35 @@
+.app-launch-surface .letter-window {
+  --notes-accent: #ffd60a;
+  --app-background: #000;
+}
+
+.letter-window .notes-nav-label {
+  color: var(--notes-accent);
+  font-size: 15px;
+  font-weight: 600;
+}
+.letter-window .app-back-button { color: var(--notes-accent); }
+.letter-window .app-window-content { padding-inline: max(20px, env(safe-area-inset-left, 0px)) max(20px, env(safe-area-inset-right, 0px)); }
+.notes-document { width: min(100%, 680px); margin: 0 auto; padding: 8px 0 24px; }
+.notes-document-header { margin-bottom: 24px; }
+.notes-document-header h1 {
+  margin: 0 0 6px;
+  font-family: var(--app-display-font);
+  font-size: 34px;
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: -.035em;
+}
+.notes-document-header p { margin: 0; color: var(--app-secondary-label); font-size: 15px; }
+.notes-document-body { font-size: 17px; line-height: 1.55; color: #f2f2f7; overflow-wrap: anywhere; }
+.notes-document-body p { margin: 0 0 17px; }
+.notes-greeting { font-weight: 600; }
+.notes-final { font-weight: 600; }
+.notes-signature { color: var(--app-secondary-label); }
+.notes-document-footer { margin-top: 28px; }
+.notes-document-footer p { color: var(--app-secondary-label); font-size: 15px; }
+.letter-window .notes-document-footer .app-primary-action {
+  background: var(--notes-accent);
+  color: #171300;
+  box-shadow: none;
+}

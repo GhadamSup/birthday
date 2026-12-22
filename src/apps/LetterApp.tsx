@@ -1,6 +1,3 @@
-import { motion } from "motion/react";
-import { Heart, Sparkles } from "lucide-react";
-
 import AppWindow from "../components/AppWindow";
 import AppAction from "../components/AppAction";
 import { texts } from "../config/texts";
@@ -10,114 +7,28 @@ interface LetterAppProps {
   onContinue: () => void;
 }
 
-export default function LetterApp({
-  onBack,
-  onContinue,
-}: LetterAppProps) {
+export default function LetterApp({ onBack, onContinue }: LetterAppProps) {
   const t = texts.letter;
 
   return (
-    <AppWindow
-      title={t.title}
-      onBack={onBack}
-    >
-      <div className="letter-app">
-        <motion.div
-          className="letter-header"
-          initial={{
-            opacity: 0,
-            y: 15,
-          }}
-          animate={{
-            opacity: 1,
-            y: 0,
-          }}
-          transition={{
-            duration: 0.6,
-          }}
-        >
-          <div className="letter-icon">
-            <Heart
-              size={19}
-              fill="currentColor"
-            />
-          </div>
-
-          <span>{t.kicker}</span>
-
-          <h1>
-            {t.headingLine1}
-            <br />
-            {t.headingLine2}
-          </h1>
-
+    <AppWindow title={t.title} onBack={onBack} className="letter-window"
+      navigationCenter={<span className="notes-nav-label">Notes</span>}>
+      <article className="notes-document">
+        <header className="notes-document-header">
+          <h1>{t.headingLine1} {t.headingLine2}</h1>
           <p>{t.headingDescription}</p>
-        </motion.div>
-
-        <motion.article
-          className="letter-paper glass"
-          initial={{
-            opacity: 0,
-            y: 25,
-          }}
-          animate={{
-            opacity: 1,
-            y: 0,
-          }}
-          transition={{
-            delay: 0.25,
-            duration: 0.7,
-          }}
-        >
-          <div className="letter-decoration">
-            <Sparkles size={15} />
-          </div>
-
-          <p className="letter-greeting">
-            {t.greeting}
-          </p>
-
-          {t.paragraphs.map((paragraph, index) => (
-            <p key={index}>{paragraph}</p>
-          ))}
-
-          <p className="letter-final">
-            {t.finalLine1}
-            <br />
-            {t.finalLine2}
-          </p>
-
-          <div className="letter-signature">
-            <span>{t.signature}</span>
-
-            <Heart
-              size={14}
-              fill="currentColor"
-            />
-          </div>
-        </motion.article>
-
-        <motion.div
-          className="letter-ending"
-          initial={{
-            opacity: 0,
-          }}
-          whileInView={{
-            opacity: 1,
-          }}
-          viewport={{
-            once: true,
-            amount: 0.5,
-          }}
-          transition={{
-            duration: 0.8,
-          }}
-        >
+        </header>
+        <div className="notes-document-body">
+          <p className="notes-greeting">{t.greeting}</p>
+          {t.paragraphs.map((paragraph, index) => <p key={index}>{paragraph}</p>)}
+          <p className="notes-final">{t.finalLine1}<br />{t.finalLine2}</p>
+          <p className="notes-signature">{t.signature}</p>
+        </div>
+        <footer className="notes-document-footer">
           <p>{t.endingText}</p>
-
           <AppAction className="letter-continue" onClick={onContinue}>{t.continue}</AppAction>
-        </motion.div>
-      </div>
+        </footer>
+      </article>
     </AppWindow>
   );
 }
