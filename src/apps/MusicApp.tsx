@@ -1,15 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import {
-    ChevronLeft,
+    FastForward,
     Heart,
     Pause,
     Play,
-    SkipBack,
-    SkipForward,
+    Rewind,
 } from "lucide-react";
 import { motion } from "motion/react";
 
 import AppWindow from "../components/AppWindow";
+import AppAction from "../components/AppAction";
 
 import { texts } from "../config/texts";
 
@@ -130,6 +130,13 @@ export default function MusicApp({
         setProgress(time);
     };
 
+    const skip = (seconds: number) => {
+        const audio = audioRef.current;
+        if (!audio || !Number.isFinite(audio.duration)) return;
+        audio.currentTime = Math.max(0, Math.min(audio.duration, audio.currentTime + seconds));
+        setProgress(audio.currentTime);
+    };
+
     const formatTime = (time: number) => {
         if (!Number.isFinite(time)) {
             return "0:00";
@@ -198,6 +205,7 @@ export default function MusicApp({
                             setLiked((value) => !value)
                         }
                         aria-label={texts.music.likeAriaLabel}
+                        aria-pressed={liked}
                     >
                         <Heart
                             size={21}
@@ -237,10 +245,11 @@ export default function MusicApp({
 
                 <div className="music-controls">
                     <button
-                        aria-label={texts.music.prevAriaLabel}
-                        disabled
+                        aria-label="Rewind 10 seconds"
+                        disabled={!loaded}
+                        onClick={() => skip(-10)}
                     >
-                        <SkipBack size={21} />
+                        <Rewind size={21} />
                     </button>
 
                     <button
@@ -266,37 +275,15 @@ export default function MusicApp({
                     </button>
 
                     <button
-                        aria-label={texts.music.nextAriaLabel}
-                        disabled
+                        aria-label="Fast forward 10 seconds"
+                        disabled={!loaded}
+                        onClick={() => skip(10)}
                     >
-                        <SkipForward size={21} />
+                        <FastForward size={21} />
                     </button>
                 </div>
 
-                <motion.button
-                    className="music-next glass"
-                    initial={{
-                        opacity: 0,
-                        y: 10,
-                    }}
-                    animate={{
-                        opacity: 1,
-                        y: 0,
-                    }}
-                    transition={{
-                        delay: 0.6,
-                    }}
-                    onClick={onContinue}
-                >
-                    {texts.music.continue}
-                    <ChevronLeft
-                        size={16}
-                        style={{
-                            transform:
-                                "rotate(180deg)",
-                        }}
-                    />
-                </motion.button>
+                <AppAction className="music-next" onClick={onContinue}>{texts.music.continue}</AppAction>
             </div>
         </AppWindow>
     );

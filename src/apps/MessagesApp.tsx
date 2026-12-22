@@ -3,6 +3,7 @@ import { Heart, Send } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 
 import AppWindow from "../components/AppWindow";
+import AppAction from "../components/AppAction";
 
 import { texts } from "../config/texts";
 
@@ -104,26 +105,11 @@ export default function MessagesApp({
                         ))}
                     </AnimatePresence>
 
-                    {visibleMessages.length ===
+                    {visibleMessages.filter((message) => !message.fromMe).length ===
                         messages.length && (
-                            <motion.button
-                                className="message-continue glass"
-                                initial={{
-                                    opacity: 0,
-                                    y: 15,
-                                }}
-                                animate={{
-                                    opacity: 1,
-                                    y: 0,
-                                }}
-                                transition={{
-                                    delay: 0.5,
-                                }}
-                                onClick={onContinue}
-                            >
+                            <AppAction className="message-continue" onClick={onContinue}>
                                 {texts.messages.continue}
-                                <span aria-hidden="true">→</span>
-                            </motion.button>
+                            </AppAction>
                         )}
                 </div>
 

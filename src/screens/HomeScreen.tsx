@@ -6,8 +6,7 @@ import {
   NotebookPen,
   Sparkles,
 } from "lucide-react";
-import { motion, useReducedMotion } from "motion/react";
-import { useRef } from "react";
+import { motion } from "motion/react";
 
 import Dock from "../components/Dock";
 import AppIcon from "../components/AppIcon";
@@ -18,13 +17,11 @@ import PhotoWidget from "../components/widgets/PhotoWidget";
 import { texts } from "../config/texts";
 
 interface HomeScreenProps {
-  onOpenApp: (appId: string, rect?: DOMRect) => void;
-  page: number;
-  onPageChange: (page: number) => void;
+  onOpenApp: (appId: string, rect?: DOMRect, photoId?: number) => void;
   active: boolean;
 }
 
-const row1Apps = [
+const launcherApps = [
   {
     id: "messages",
     name: texts.homeScreen.apps.messages,
@@ -54,9 +51,6 @@ const row1Apps = [
     gradient:
       "linear-gradient(145deg, #ffe082, #e6a62c)",
   },
-];
-
-const row2Apps = [
   {
     id: "memories",
     name: texts.homeScreen.apps.memories,
@@ -75,42 +69,13 @@ const row2Apps = [
 
 export default function HomeScreen({
   onOpenApp,
-  page,
-  onPageChange,
   active,
 }: HomeScreenProps) {
-  const touch = useRef<{ x: number; y: number } | null>(null);
-  const swiped = useRef(false);
-  const reduceMotion = useReducedMotion();
   return (
     <motion.section
       className="home-screen"
       inert={!active}
       aria-hidden={!active || undefined}
-      onTouchStart={(event) => {
-        const point = event.touches[0];
-        touch.current = { x: point.clientX, y: point.clientY };
-        swiped.current = false;
-      }}
-      onTouchEnd={(event) => {
-        if (!touch.current) return;
-        const dx = event.changedTouches[0].clientX - touch.current.x;
-        const dy = event.changedTouches[0].clientY - touch.current.y;
-        if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.4) {
-          swiped.current = true;
-          window.setTimeout(() => { swiped.current = false; }, 350);
-          onPageChange(Math.max(0, Math.min(1, page + (dx < 0 ? 1 : -1))));
-        }
-        touch.current = null;
-      }}
-      onTouchCancel={() => { touch.current = null; }}
-      onClickCapture={(event) => {
-        if (swiped.current) {
-          event.preventDefault();
-          event.stopPropagation();
-          swiped.current = false;
-        }
-      }}
       initial={{
         opacity: 0,
         y: 30,
@@ -127,17 +92,13 @@ export default function HomeScreen({
       }}
     >
       <div className="launcher-content">
-        {page === 0 && <div className="launcher-widgets">
+        <div className="launcher-widgets">
           <ClockWidget />
           <PhotoWidget onOpenApp={onOpenApp} />
-        </div>}
+        </div>
 
-        <motion.div className="launcher-app-grid" key={page}
-          initial={reduceMotion ? false : { opacity: 0, x: page === 0 ? -18 : 18 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.22 }}
-        >
-          {(page === 0 ? row1Apps : row2Apps).map((app) => (
+        <div className="launcher-app-grid">
+          {launcherApps.map((app) => (
             <AppIcon
               key={app.id}
               appId={app.id}
@@ -148,15 +109,8 @@ export default function HomeScreen({
               onClick={(event) => onOpenApp(app.id, event.currentTarget.querySelector(".app-icon")?.getBoundingClientRect())}
             />
           ))}
-        </motion.div>
+        </div>
       </div>
-      <nav className="launcher-pages" aria-label="Home screen pages">
-        {[0, 1].map((index) => (
-          <button key={index} aria-label={`Page ${index + 1}`}
-            aria-current={page === index ? "page" : undefined}
-            onClick={() => onPageChange(index)}><span /></button>
-        ))}
-      </nav>
       <Dock onOpenApp={onOpenApp} />
     </motion.section>
   );

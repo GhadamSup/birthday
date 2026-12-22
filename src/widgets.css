@@ -1,0 +1,78 @@
+/* Home screen widgets */
+.launcher-widgets .widget {
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 18%);
+  box-shadow: 0 3px 10px rgb(20 15 55 / 18%);
+}
+
+.launcher-widgets .widget-clock {
+  display: grid;
+  place-items: center;
+  padding: 5px;
+  background: #fafafa;
+}
+
+.widget-clock-face {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+.widget-clock-face svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.launcher-widgets .widget-photo {
+  background: #514581;
+  text-align: left;
+}
+
+.widget-photo-img {
+  object-fit: cover;
+  object-position: center;
+}
+
+.widget-photo-fallback {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(145deg, #8c79bd, #473b75);
+  color: white;
+}
+
+.launcher-widgets .widget-photo-overlay {
+  justify-content: space-between;
+  padding: clamp(9px, 2.8vw, 14px);
+  background: linear-gradient(180deg, rgb(0 0 0 / 28%), transparent 38%, transparent 52%, rgb(0 0 0 / 55%));
+  pointer-events: none;
+}
+
+.widget-photo-label,
+.widget-photo-caption {
+  color: white;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 60%);
+}
+
+.widget-photo-label {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.widget-photo-caption {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.launcher-widgets .widget-photo:active img {
+  filter: brightness(0.92);
+}
+
+@media (prefers-contrast: more) {
+  .widget-photo-overlay {
+    background: linear-gradient(180deg, rgb(0 0 0 / 55%), transparent 45%, rgb(0 0 0 / 70%));
+  }
+}

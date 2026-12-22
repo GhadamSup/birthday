@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import type { MouseEvent, PointerEvent } from "react";
 import { createPortal } from "react-dom";
 import { ExternalLink } from "lucide-react";
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 
 interface AppIconProps {
   appId: string;
@@ -35,6 +35,8 @@ export default function AppIcon({
   const timer = useRef<number | undefined>(undefined);
   const start = useRef<{ x: number; y: number } | null>(null);
   const suppressClick = useRef(false);
+  const menuOpenedAt = useRef(0);
+  const reduceMotion = useReducedMotion();
   const [menu, setMenu] = useState<{ left: number; top: number; host: Element } | null>(null);
 
   const clearPress = () => {
@@ -42,16 +44,23 @@ export default function AppIcon({
     start.current = null;
   };
 
-  useEffect(() => () => window.clearTimeout(timer.current), []);
+  useEffect(() => {
+    const cancel = () => window.clearTimeout(timer.current);
+    window.addEventListener("blur", cancel);
+    return () => {
+      cancel();
+      window.removeEventListener("blur", cancel);
+    };
+  }, []);
   useEffect(() => {
     if (!menu) return;
-    menuButtonRef.current?.focus();
+    menuButtonRef.current?.focus({ preventScroll: true });
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape" || event.key === "Tab") {
-        event.preventDefault();
+        if (event.key === "Escape") event.preventDefault();
         setMenu(null);
         suppressClick.current = false;
-        buttonRef.current?.focus();
+        buttonRef.current?.focus({ preventScroll: true });
       }
     };
     document.addEventListener("keydown", onKeyDown);
@@ -62,6 +71,7 @@ export default function AppIcon({
     const button = buttonRef.current;
     const host = button?.closest(".phone-interface");
     if (!button || !host) return;
+    menuOpenedAt.current = Date.now();
     const icon = button.querySelector(".app-icon")?.getBoundingClientRect() ?? button.getBoundingClientRect();
     const bounds = host.getBoundingClientRect();
     const width = Math.min(210, bounds.width - 24);
@@ -82,7 +92,7 @@ export default function AppIcon({
     const touch = event.pointerType === "touch";
     timer.current = window.setTimeout(() => {
       openMenu();
-      if (touch && "vibrate" in navigator) navigator.vibrate(10);
+      if (touch && !reduceMotion && "vibrate" in navigator) navigator.vibrate(10);
     }, 500);
   };
 
@@ -112,6 +122,7 @@ export default function AppIcon({
       }}
       aria-label={name || appId}
       aria-haspopup="menu"
+      aria-expanded={Boolean(menu)}
     >
       <div
         className={`app-icon${iconFiles[appId] ? " app-icon-image" : ""}${["music", "notes", "memories"].includes(appId) ? " app-icon-enlarged" : ""}`}
@@ -120,7 +131,7 @@ export default function AppIcon({
         }}
       >
         {iconFiles[appId] ? (
-          <img src={`${import.meta.env.BASE_URL}app_icons/${encodeURIComponent(iconFiles[appId])}`} alt="" />
+          <img src={`${import.meta.env.BASE_URL}app_icons/${encodeURIComponent(iconFiles[appId])}`} alt="" draggable={false} />
         ) : (
           <Icon size={26} strokeWidth={2.1} />
         )}
@@ -135,11 +146,16 @@ export default function AppIcon({
       <span>{name}</span>
     </motion.button>
     {menu && createPortal(
-      <div className="icon-menu-backdrop" onClick={() => { setMenu(null); suppressClick.current = false; buttonRef.current?.focus(); }}>
+      <div className="icon-menu-backdrop" onClick={() => {
+        if (Date.now() - menuOpenedAt.current < 300) return;
+        setMenu(null);
+        suppressClick.current = false;
+        buttonRef.current?.focus({ preventScroll: true });
+      }}>
         <motion.div className="icon-context-menu" role="menu" aria-label={`${name} actions`}
           style={{ left: menu.left, top: menu.top }}
-          initial={{ opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.16 }}
+          initial={reduceMotion ? false : { opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: reduceMotion ? 0 : 0.16 }}
           onClick={(event) => event.stopPropagation()}>
           <button ref={menuButtonRef} role="menuitem" onClick={() => {
             setMenu(null);

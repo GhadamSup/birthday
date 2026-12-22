@@ -1,10 +1,12 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { MotionConfig } from "motion/react";
+import "./fonts.css";
 import "./styles.css";
 import "./launcher.css";
 import "./system.css";
 import "./app-interiors.css";
+import "./widgets.css";
 import App from "./App";
 import ErrorBoundary from "./components/ErrorBoundary";
 

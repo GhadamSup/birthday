@@ -229,3 +229,83 @@ body,
 .phone-interface {
   overflow: clip;
 }
+
+/* Shared app actions and scroll regions */
+.app-launch-surface .app-primary-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  gap: 10px;
+  min-height: 44px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 10px 20px;
+  border: 0;
+  border-radius: 999px;
+  background: #b5a7ff;
+  color: #211843;
+  font-size: 15px;
+  line-height: 1.3;
+  font-weight: 600;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  cursor: pointer;
+  transition: background 150ms ease, transform 150ms ease;
+}
+
+.app-launch-surface .app-primary-action:active {
+  transform: scale(0.96);
+  background: #a493f4;
+}
+
+.app-window-content:focus-visible {
+  outline: 2px solid #c3b7ff;
+  outline-offset: -3px;
+}
+
+.app-window-content {
+  scroll-padding-block: 12px;
+}
+
+.gallery-viewer-content {
+  touch-action: pan-y;
+}
+
+.gallery-viewer-toolbar {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  margin-top: 8px;
+}
+
+.gallery-viewer-toolbar button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 10%);
+  color: white;
+}
+
+.gallery-viewer-toolbar p {
+  margin: 0;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.gift-screen,
+.gift-reveal {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  justify-content: safe center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-launch-surface .app-primary-action { transition: none; }
+  .app-launch-surface .app-primary-action:active { transform: none; }
+}

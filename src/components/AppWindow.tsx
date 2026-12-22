@@ -19,7 +19,7 @@ export default function AppWindow({
     >
       <AppNavigation title={title} onBack={onBack} />
 
-      <div className="app-window-content">
+      <div className="app-window-content" role="region" aria-label={`${title} content`} tabIndex={0}>
         {children}
       </div>
     </section>

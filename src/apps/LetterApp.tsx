@@ -2,6 +2,7 @@ import { motion } from "motion/react";
 import { Heart, Sparkles } from "lucide-react";
 
 import AppWindow from "../components/AppWindow";
+import AppAction from "../components/AppAction";
 import { texts } from "../config/texts";
 
 interface LetterAppProps {
@@ -114,13 +115,7 @@ export default function LetterApp({
         >
           <p>{t.endingText}</p>
 
-          <button
-            className="letter-continue glass"
-            onClick={onContinue}
-          >
-            {t.continue}
-            <span>←</span>
-          </button>
+          <AppAction className="letter-continue" onClick={onContinue}>{t.continue}</AppAction>
         </motion.div>
       </div>
     </AppWindow>

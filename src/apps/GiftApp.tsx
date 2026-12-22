@@ -2,6 +2,7 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { Sparkles } from "lucide-react";
 import AppNavigation from "../components/AppNavigation";
+import AppAction from "../components/AppAction";
 
 interface GiftAppProps {
     onBack: () => void;
@@ -218,12 +219,7 @@ export default function GiftApp({
                                 </span>
                             </div>
 
-                            <button
-                                className="gift-close"
-                                onClick={onRestart}
-                            >
-                                Back to start
-                            </button>
+                            <AppAction className="gift-close" onClick={onRestart} restart>Back to start</AppAction>
                         </motion.div>
                     </motion.div>
                 )}

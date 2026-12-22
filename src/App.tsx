@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 
 import AppShell from "./components/AppShell";
@@ -34,10 +34,12 @@ export default function App() {
   });
 
   const [ccOpen, setCcOpen] = useState(false);
+  const controlStart = useRef<number | null>(null);
+  const closeControlCenter = useCallback(() => setCcOpen(false), []);
   const [brightness, setBrightness] = useState(100);
   const [volume, setVolume] = useState(50);
   const [focus, setFocus] = useState(false);
-  const [page, setPage] = useState(0);
+  const [selectedPhotoId, setSelectedPhotoId] = useState<number | undefined>();
   const [origin, setOrigin] = useState({ x: 0, y: 0, scaleX: 0.16, scaleY: 0.16 });
   const reduceMotion = useReducedMotion();
   const goHome = () => {
@@ -46,7 +48,8 @@ export default function App() {
     });
   };
 
-  const openApp = (appId: string, rect?: DOMRect) => {
+  const openApp = (appId: string, rect?: DOMRect, photoId?: number) => {
+    setSelectedPhotoId(photoId);
     const phone = document.querySelector(".phone-interface")?.getBoundingClientRect();
     setOrigin(rect && phone ? {
       x: rect.left + rect.width / 2 - (phone.left + phone.width / 2),
@@ -66,14 +69,22 @@ export default function App() {
         <button className="cc-trigger" aria-label="Open Control Center"
           disabled={ccOpen}
           onClick={() => setCcOpen(true)}
-          onTouchEnd={() => setCcOpen(true)} />
+          onPointerDown={(event) => {
+            controlStart.current = event.clientY;
+            event.currentTarget.setPointerCapture(event.pointerId);
+          }}
+          onPointerUp={(event) => {
+            if (controlStart.current !== null && event.clientY - controlStart.current > 30) setCcOpen(true);
+            controlStart.current = null;
+          }}
+          onPointerCancel={() => { controlStart.current = null; }} />
       )}
 
       <StatusBar />
 
       <ControlCenter
         isOpen={ccOpen}
-        onClose={() => setCcOpen(false)}
+        onClose={closeControlCenter}
         brightness={brightness}
         onBrightness={setBrightness}
         volume={volume}
@@ -101,8 +112,6 @@ export default function App() {
           <HomeScreen
             key="home"
             onOpenApp={openApp}
-            page={page}
-            onPageChange={setPage}
             active={screen.type === "home" && !ccOpen}
           />
         )}
@@ -133,6 +142,7 @@ export default function App() {
           screen.appId === "photos" && (
             <GalleryApp
               key="gallery"
+              initialItemId={selectedPhotoId}
               onBack={goHome}
               onContinue={() => {
                 openApp("music");
@@ -183,7 +193,6 @@ export default function App() {
               key="gift"
               onBack={goHome}
               onRestart={() => {
-                setPage(0);
                 setScreen({ type: "lock" });
               }}
             />

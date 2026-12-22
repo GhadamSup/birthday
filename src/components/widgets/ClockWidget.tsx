@@ -63,12 +63,21 @@ export default function ClockWidget() {
             );
           })}
 
+          {[12, 3, 6, 9].map((number, index) => {
+            const angle = (index * 90 - 90) * Math.PI / 180;
+            return (
+              <text key={number} x={100 + 61 * Math.cos(angle)} y={100 + 61 * Math.sin(angle)}
+                textAnchor="middle" dominantBaseline="central" fill="#37373d"
+                fontSize="15" fontWeight="600">{number}</text>
+            );
+          })}
+
           {/* Hour hand */}
           <line
             x1="100"
             y1="100"
             x2="100"
-            y2="48"
+            y2="55"
             stroke="#1c1c1e"
             strokeWidth="6"
             strokeLinecap="round"

@@ -1,7 +1,8 @@
 import { motion } from "motion/react";
-import { ChevronRight, Sparkles } from "lucide-react";
+import { Sparkles } from "lucide-react";
 
 import AppWindow from "../components/AppWindow";
+import AppAction from "../components/AppAction";
 
 import { texts } from "../config/texts";
 
@@ -139,16 +140,7 @@ export default function MomentsApp({
             {texts.moments.endingText}
           </p>
 
-          <button
-            className="moments-continue glass"
-            onClick={onContinue}
-          >
-            {texts.moments.continue}
-
-            <ChevronRight
-              size={16}
-            />
-          </button>
+          <AppAction className="moments-continue" onClick={onContinue}>{texts.moments.continue}</AppAction>
         </motion.div>
       </div>
     </AppWindow>
