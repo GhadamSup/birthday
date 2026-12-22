@@ -1,0 +1,71 @@
+.tv-app {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  padding: calc(38px + var(--safe-top)) 18px calc(32px + var(--safe-bottom));
+  background: radial-gradient(ellipse at 20% 20%, #343044, transparent 48%),
+    radial-gradient(ellipse at 90% 80%, #172d40, transparent 46%), #09090d;
+  color: #fff;
+  font-family: var(--app-font);
+}
+.tv-header { flex-shrink: 0; }
+.tv-header button, .tv-unlocked button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 12px;
+  border: 1px solid rgb(255 255 255 / 15%);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 10%);
+  color: white;
+}
+.tv-lock, .tv-unlocked {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  width: min(100%, 300px);
+  margin: auto;
+  padding: 16px 0;
+  text-align: center;
+}
+.tv-emblem {
+  padding: 0;
+  background: transparent;
+  border-radius: 15px;
+}
+.tv-emblem img {
+  display: block;
+  width: 58px;
+  height: 58px;
+  border-radius: 15px;
+  object-fit: cover;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 30%);
+}
+.tv-lock h1, .tv-unlocked h1 { margin: 3px 0 0; font-size: 30px; letter-spacing: -.04em; }
+.tv-lock p, .tv-unlocked p { margin: 0; color: rgb(255 255 255 / 68%); font-size: 15px; }
+.tv-code-dots { display: flex; gap: 14px; padding: 10px 0; }
+.tv-code-dots span { width: 12px; height: 12px; border: 1px solid rgb(255 255 255 / 65%); border-radius: 50%; }
+.tv-code-dots span.filled { background: white; }
+.tv-keypad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 9px;
+  width: min(100%, 240px);
+}
+.tv-keypad button {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1.18;
+  border: 1px solid rgb(255 255 255 / 14%);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 12%);
+  color: white;
+  font-size: 25px;
+  font-weight: 500;
+}
+.tv-keypad button:active { background: rgb(255 255 255 / 25%); }
+.tv-lock .tv-code-error { color: #ff7770; font-size: 13px; }
+.tv-app button:focus-visible { outline: 2px solid white; outline-offset: 3px; }

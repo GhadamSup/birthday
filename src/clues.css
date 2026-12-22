@@ -1,0 +1,47 @@
+.clue-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid rgb(180 145 255 / 35%);
+  border-radius: 14px;
+  background: #28213d;
+  color: #fff;
+  text-align: left;
+}
+.clue-card > svg { color: #d3b7ff; flex-shrink: 0; }
+.clue-card > span { display: grid; gap: 2px; flex: 1; }
+.clue-card strong { font-size: 14px; }
+.clue-card small { color: #c4b8dd; font-size: 11px; }
+.clue-card b { font-size: 25px; line-height: 1; }
+.calendar-gift {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: var(--cal-surface);
+  color: var(--cal-accent);
+}
+.clue-progress {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--settings-group);
+}
+.clue-slots { display: flex; gap: 8px; }
+.clue-slots span {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 40px;
+  border-radius: 9px;
+  background: var(--settings-field);
+  font-size: 20px;
+  font-weight: 600;
+}
+.clue-progress summary { cursor: pointer; color: var(--settings-secondary); font-size: 14px; }
+.clue-progress ol { margin: 8px 0 0; padding-left: 20px; color: var(--settings-secondary); font-size: 13px; }
