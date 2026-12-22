@@ -4,6 +4,7 @@ import type { MouseEvent, PointerEvent } from "react";
 import { createPortal } from "react-dom";
 import { ExternalLink } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
+import { mockApps } from "../config/mockApps";
 
 interface AppIconProps {
   appId: string;
@@ -15,6 +16,7 @@ interface AppIconProps {
 }
 
 const iconFiles: Record<string, string> = {
+  ...Object.fromEntries(mockApps.map((app) => [app.id, app.file])),
   messages: "apple messages.png",
   photos: "apple gallery.png",
   music: "apple music.webp",
@@ -126,7 +128,7 @@ export default function AppIcon({
       aria-expanded={Boolean(menu)}
     >
       <div
-        className={`app-icon${iconFiles[appId] ? " app-icon-image" : ""}${["music", "notes", "memories"].includes(appId) ? " app-icon-enlarged" : ""}`}
+        className={`app-icon${iconFiles[appId] ? " app-icon-image" : ""}${["music", "notes", "memories", "settings"].includes(appId) ? " app-icon-enlarged" : ""}`}
         style={{
           background: gradient,
         }}

@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from "react";
-import { AnimatePresence, useReducedMotion } from "motion/react";
+import { AnimatePresence, MotionConfig, useReducedMotion } from "motion/react";
 
 import AppShell from "./components/AppShell";
 import StatusBar from "./components/StatusBar";
@@ -18,6 +18,10 @@ import GiftApp from "./apps/GiftApp";
 import { useMusicPlayer } from "./hooks/useMusicPlayer";
 import { defaultOrigin, type NavigationMotion } from "./navigationMotion";
 import AppTransitionSurface from "./components/AppTransitionSurface";
+import AppWindow from "./components/AppWindow";
+import { mockApps } from "./config/mockApps";
+import SettingsApp from "./apps/SettingsApp";
+import { useLauncherSettings } from "./hooks/useLauncherSettings";
 
 type Screen =
   | {
@@ -39,13 +43,17 @@ export default function App() {
   const [ccOpen, setCcOpen] = useState(false);
   const controlStart = useRef<number | null>(null);
   const closeControlCenter = useCallback(() => setCcOpen(false), []);
-  const [brightness, setBrightness] = useState(100);
-  const [volume, setVolume] = useState(50);
+  const launcher = useLauncherSettings();
+  const { brightness, volume, focus } = launcher.settings;
+  const setBrightness = (value: number) => launcher.update("brightness", value);
+  const setVolume = (value: number) => launcher.update("volume", value);
+  const setFocus = (value: boolean) => launcher.update("focus", value);
   const player = useMusicPlayer(volume);
-  const [focus, setFocus] = useState(false);
   const [selectedPhotoId, setSelectedPhotoId] = useState<number | undefined>();
-  const reduceMotion = useReducedMotion();
+  const systemReducedMotion = useReducedMotion();
+  const reduceMotion = launcher.settings.reduceMotion || systemReducedMotion;
   const [navigation, setNavigation] = useState<Omit<NavigationMotion, "reduced">>({ mode: "launch", origin: defaultOrigin });
+  const mockApp = screen.type === "app" ? mockApps.find((app) => app.id === screen.appId && app.id !== "settings") : undefined;
 
   const iconOrigin = (rect?: DOMRect) => {
     const phone = document.querySelector(".phone-interface")?.getBoundingClientRect();
@@ -77,7 +85,9 @@ export default function App() {
   };
 
   return (
-    <AppShell>
+    <MotionConfig reducedMotion={launcher.settings.reduceMotion ? "always" : "user"}>
+    <AppShell appearance={launcher.appearance} reduceMotion={launcher.settings.reduceMotion}
+      showBadges={launcher.settings.showBadges} wallpaperDim={launcher.settings.wallpaperDim}>
       {player.audio}
       {screen.type !== "lock" && (
         <button className="cc-trigger" aria-label="Open Control Center"
@@ -100,6 +110,9 @@ export default function App() {
 
       <ControlCenter
         isOpen={ccOpen}
+        player={player}
+        switches={launcher.settings.switches}
+        onSwitches={launcher.setSwitches}
         onClose={closeControlCenter}
         brightness={brightness}
         onBrightness={setBrightness}
@@ -210,11 +223,21 @@ export default function App() {
               }}
             />
           )}
+        {mockApp && (
+          <AppWindow title={mockApp.name} onBack={goHome}>
+            <p>This app is a preview.</p>
+          </AppWindow>
+        )}
+        {screen.type === "app" && screen.appId === "settings" && (
+          <SettingsApp launcher={launcher} brightness={brightness} onBrightness={setBrightness}
+            volume={volume} onVolume={setVolume} focus={focus} onFocus={setFocus} />
+        )}
           </AppTransitionSurface>
         )}
       </AnimatePresence>
 
       <HomeIndicator onHome={screen.type === "app" && !ccOpen ? goHome : undefined} />
     </AppShell>
+    </MotionConfig>
   );
 }

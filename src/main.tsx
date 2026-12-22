@@ -15,7 +15,10 @@ import "./notes.css";
 import "./memories.css";
 import "./gift.css";
 import "./island-music.css";
+import "./control-center.css";
 import "./widgets.css";
+import "./home-layout.css";
+import "./settings.css";
 import App from "./App";
 import ErrorBoundary from "./components/ErrorBoundary";
 

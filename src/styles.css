@@ -3964,3 +3964,4 @@ button {
 }
 
 .app-icon-enlarged img { transform: scale(1.15); }
+.app-icon-wrapper[data-app-id="settings"] .app-icon img { transform: scale(1.25); }

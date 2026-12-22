@@ -17,6 +17,7 @@ import VinylWidget from "../components/widgets/VinylWidget";
 import type { MusicPlayer } from "../hooks/useMusicPlayer";
 
 import { texts } from "../config/texts";
+import { mockApps } from "../config/mockApps";
 
 interface HomeScreenProps {
   onOpenApp: (appId: string, rect?: DOMRect, photoId?: number) => void;
@@ -68,6 +69,16 @@ const launcherApps = [
     gradient:
       "linear-gradient(145deg, #ff8fab, #e33d74)",
   },
+  ...mockApps,
+];
+
+// Each position is a single app cell. Widgets occupy two columns and two rows.
+const appPositions = [
+  { app: 0, row: 1, col: 3 }, { app: 1, row: 1, col: 4 },
+  { app: 2, row: 2, col: 3 }, { app: 3, row: 2, col: 4 },
+  { app: 4, row: 3, col: 1 }, { app: 5, row: 3, col: 2 },
+  { app: 6, row: 4, col: 1 }, { app: 7, row: 4, col: 2 },
+  { app: 8, row: 5, col: 3 }, { app: 9, row: 5, col: 4 },
 ];
 
 export default function HomeScreen({
@@ -96,16 +107,17 @@ export default function HomeScreen({
         ease: [0.16, 1, 0.3, 1],
       }}
     >
-      <div className="launcher-content">
-        <div className="launcher-widgets">
-          <ClockWidget />
-          <PhotoWidget onOpenApp={onOpenApp} />
+      <div className="launcher-content launcher-layout launcher-widgets">
+        <div className="launcher-layout-widget layout-clock"><ClockWidget /></div>
+        <div className="launcher-layout-widget layout-gallery"><PhotoWidget onOpenApp={onOpenApp} /></div>
+        <div className="launcher-layout-widget layout-vinyl">
+          <VinylWidget player={player} onOpenMusic={() => onOpenApp("music")} />
         </div>
-
-        <div className="launcher-app-grid">
-          {launcherApps.map((app) => (
+        {appPositions.map(({ app: index, row, col }) => {
+          const app = launcherApps[index];
+          return (
+            <div className="launcher-layout-app" key={`${row}-${col}`} style={{ gridRow: row, gridColumn: col }}>
             <AppIcon
-              key={app.id}
               appId={app.id}
               name={app.name}
               icon={app.icon}
@@ -113,9 +125,9 @@ export default function HomeScreen({
               badge={"badge" in app ? app.badge : undefined}
               onClick={(event) => onOpenApp(app.id, event.currentTarget.querySelector(".app-icon")?.getBoundingClientRect())}
             />
-          ))}
-          <VinylWidget player={player} onOpenMusic={() => onOpenApp("music")} />
-        </div>
+            </div>
+          );
+        })}
       </div>
       <Dock onOpenApp={onOpenApp} />
     </motion.section>
