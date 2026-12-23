@@ -31,8 +31,14 @@ The supplied SF Pro font files in `public/fonts/` are included in the build. Con
 
 ## Personalize
 
-- Edit messages and captions in `src/config/texts.ts`.
-- Update the birthday in `src/config/birthday.ts` and the puzzle code in `src/config/spaceCode.ts`.
+All display text, the puzzle code, and the map locations live in a single YAML file: `src/config/settings.yaml`.
+
+- `texts:` — every string the app shows (lock screen, app content, captions, aria labels).
+- `metadata:` — the birthday date, the puzzle code (`birthdayCode`), and the clues. The clue count must equal the number of digits in `birthdayCode` (clue N reveals digit N).
+- `places:` — the searchable map locations.
+
+After editing, run `npm run generate` to regenerate the TypeScript files in `src/config/`. This also runs automatically before `npm run dev` and `npm run build`, so it is usually just a matter of editing the YAML and re-running dev/build. Do not hand-edit the generated `.ts` files.
+
 - Replace images in `public/gallery/`, audio and cover art in `public/music/`, and launcher artwork in `public/app_icons/`.
 - The wallpaper is in `public/img/`.
 
