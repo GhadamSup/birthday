@@ -127,7 +127,7 @@ export default function SettingsApp({ launcher, brightness, onBrightness, volume
           {results.length ? results.map(row) : <p className="settings-note">No matching settings</p>}
         </div> : <>
           <button className="settings-account" onClick={() => go("about")}>
-            <span className="settings-avatar">B</span><span><strong>Birthday Space</strong><small>Launcher profile</small></span>
+            <span className="settings-avatar"><img src={`${import.meta.env.BASE_URL}img/moon.avif`} alt="" /></span><span><strong>Zima</strong><small>2021/08/08</small></span>
             <ChevronRight className="settings-chevron" size={18} />
           </button>
           {groups.map((group, index) => <div className="settings-group" key={index}>
@@ -167,7 +167,7 @@ export default function SettingsApp({ launcher, brightness, onBrightness, volume
       </>}
       {page === "general" && <div className="settings-group">{row("about")}{row("accessibility")}</div>}
       {page === "about" && <div className="settings-group">
-        <div className="settings-row"><Cpu className="settings-detail-icon" size={19} /><span className="settings-row-name">Name</span><span className="settings-value">Birthday Space</span></div>
+        <div className="settings-row"><Cpu className="settings-detail-icon" size={19} /><span className="settings-row-name">Name</span><span className="settings-value">Zima</span></div>
         <button className="settings-row" onClick={() => go("software")}><CircleHelp className="settings-detail-icon" size={19} />
           <span className="settings-row-name">Software Information</span><ChevronRight className="settings-chevron" size={17} /></button>
       </div>}
