@@ -49,13 +49,6 @@
   min-height: 0;
 }
 
-.launcher-app-grid {
-  margin-top: 24px;
-  row-gap: 20px;
-  justify-items: center;
-  align-items: start;
-}
-
 .launcher-app-grid .app-icon-wrapper {
   width: 100%;
   gap: 5px;
@@ -119,7 +112,6 @@
 @media (max-height: 650px) {
   .home-screen { padding-top: calc(46px + var(--safe-top)); }
   .launcher-content { width: min(100%, 300px); }
-  .launcher-app-grid { margin-top: 16px; row-gap: 12px; }
   .home-screen .dock { min-height: 68px; padding-block: 7px; }
 }
 
@@ -308,7 +300,6 @@
   .home-screen { padding: calc(36px + var(--safe-top)) 10px calc(78px + var(--safe-bottom)); }
   .launcher-content { width: min(100%, clamp(180px, 65vh, 260px)); }
   .launcher-widgets, .launcher-app-grid { column-gap: 6px; }
-  .launcher-app-grid { margin-top: 8px; }
   .launcher-app-grid .app-icon-wrapper { gap: 2px; }
   .launcher-app-grid .app-icon-wrapper > span:not(.app-badge) { font-size: 10px; }
   .home-screen .dock {
@@ -350,7 +341,7 @@
     width: min(100%, 300px, calc((100dvh - 130px) * .72));
   }
   .home-screen { padding-top: calc(36px + var(--safe-top)); }
-  .launcher-app-grid { margin-top: 10px; row-gap: 8px; }
   .launcher-widgets { row-gap: 8px; }
   .home-screen .dock { bottom: calc(12px + var(--safe-bottom)); }
 }
+

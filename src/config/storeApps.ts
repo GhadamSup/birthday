@@ -1,4 +1,4 @@
-import { Bird, Cake, Moon, Sparkles, Star, type LucideIcon } from "lucide-react";
+import { Bird, Cake, Moon, Sparkles, Star, Citrus, type LucideIcon } from "lucide-react";
 
 export interface StoreApp {
   id: string;
@@ -11,7 +11,7 @@ export interface StoreApp {
   action: string;
   reveal: string;
   taps: number;
-  experience?: "flappy";
+  experience?: "flappy" | "fruit";
   dataKeys?: string[];
   iconFile?: string;
 }
@@ -24,6 +24,12 @@ export const storeApps: StoreApp[] = [
     description: "Guide your little bird through the pipes. Tap to flap and see how far you can fly.",
     action: "Play", reveal: "", taps: 1, experience: "flappy", dataKeys: ["birthday-flappy-best", "birthday-flappy-flight-seconds"],
     iconFile: "flappy bird.jpg",
+  },
+  {
+    id: "fruit-pop", name: "Fruit Pop", subtitle: "Three of a kind",
+    category: "Games", icon: Citrus, colors: ["#ff9f43", "#ee5253"],
+    description: "Drop the fruits and match three of a kind to make them pop. How high can you score?",
+    action: "Play", reveal: "", taps: 1, experience: "fruit", dataKeys: ["birthday-fruit-best"],
   },
   {
     id: "wish-stars", name: "Wish Stars", subtitle: "A sky full of wishes",

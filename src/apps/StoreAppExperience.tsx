@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ArrowLeft } from "lucide-react";
 import type { StoreApp } from "../config/storeApps";
 import FlappyBird from "./FlappyBird";
+import FruitPop from "./FruitPop";
 
 export default function StoreAppExperience({ app, onBack }: { app: StoreApp; onBack: () => void }) {
   const [taps, setTaps] = useState(0);
@@ -10,6 +11,7 @@ export default function StoreAppExperience({ app, onBack }: { app: StoreApp; onB
     <header className="store-backbar"><button onClick={onBack}><ArrowLeft size={20} /> Home</button></header>
     <div className="store-scroll">
       {app.experience === "flappy" ? <FlappyBird /> :
+      app.experience === "fruit" ? <FruitPop /> :
       <div className="store-experience" style={{ background: `linear-gradient(160deg, ${app.colors[0]}, ${app.colors[1]})` }}>
         <span className={`store-art large ${app.iconFile ? "store-art-image" : ""}`} style={{ background: `linear-gradient(145deg, ${app.colors[0]}, ${app.colors[1]})` }} aria-hidden="true">
           {app.iconFile ? <img src={`${import.meta.env.BASE_URL}app_icons/${encodeURIComponent(app.iconFile)}`} alt="" /> : <Icon />}
